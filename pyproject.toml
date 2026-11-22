@@ -15,6 +15,7 @@ metrics = ["scikit-learn>=1.6,<1.8"]
 research = [
     "torch>=2.5,<3",
     "transformers>=4.48,<5",
+    "sentencepiece>=0.2,<0.3",
     "datasets>=3.2,<4",
     "huggingface-hub>=0.27,<1",
     "accelerate>=1.2,<2",
