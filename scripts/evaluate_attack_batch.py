@@ -14,6 +14,7 @@ from typing import Any
 from code_watermarking.detection.detector import detect
 from code_watermarking.evaluation.robustness_metrics import compare_scores
 from code_watermarking.models.model_loader import load_model
+from code_watermarking.robustness.base import TransformationError
 from code_watermarking.robustness.comment_removal import strip_comments_and_docstrings
 from code_watermarking.robustness.formatting import format_function_body
 from code_watermarking.robustness.variable_renaming import rename_identifiers
@@ -243,7 +244,7 @@ def main() -> None:
                         transformation=args.transformation,
                         seed=args.seed + task_index * len(_METHODS) + method_index,
                     )
-                except (SyntaxError, ValueError) as error:
+                except (SyntaxError, TransformationError, ValueError) as error:
                     payload = {"status": "comparison_error", "error": str(error)}
                 entry = {"task_id": task_id, "method": method, **payload}
                 results.append(entry)
