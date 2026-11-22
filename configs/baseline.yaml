@@ -3,6 +3,6 @@ model_config: configs/models/opencoder_1_5b.yaml
 watermark_config: configs/watermark.yaml
 evaluation_config: configs/evaluation.yaml
 methods: [unwatermarked, green_red, sweet, code_tracer]
-upstream_revision: null
+upstream_revision: "b36003c1bfd4250127561a1f6f94e7240827a7c0"
 max_new_tokens: 512
 temperature: 0.8
