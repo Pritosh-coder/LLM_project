@@ -18,6 +18,8 @@ We aim to reproduce CodeTracer and study whether LLMs can embed statistically de
 
 **Planned:** Dataset ingestion, model loading, Green-Red and entropy-gated generation, upstream CodeTracer reproduction, learned policy and GRPO training, standalone detection, robustness transformations, sandbox-backed functional evaluation, and end-to-end experiments. Planned commands parse their arguments and configuration, then return an explicit TODO status.
 
+**Start here:** [team guide](docs/team_guide.md) for lanes, the shared record format and milestones.
+
 ## Repository layout
 
 - `src/code_watermarking/` contains research interfaces and starter utilities.
