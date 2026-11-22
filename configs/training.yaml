@@ -3,7 +3,7 @@ model_config: configs/models/opencoder_1_5b.yaml
 dataset:
   id: google-research-datasets/mbpp
   config: full
-  revision: null
+  revision: "4bb6404fdc6cacfda99d4ac4205087b89d32030c"
   split: train
   expected_count: 374
 algorithm: grpo
