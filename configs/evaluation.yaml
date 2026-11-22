@@ -3,13 +3,13 @@ datasets:
   humaneval:
     id: openai/openai_humaneval
     config: openai_humaneval
-    revision: null
+    revision: "7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544"
     split: test
     expected_count: 164
   mbpp:
     id: google-research-datasets/mbpp
     config: full
-    revision: null
+    revision: "4bb6404fdc6cacfda99d4ac4205087b89d32030c"
     split: test
     expected_count: 500
   humanevalpack:
