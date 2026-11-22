@@ -8,6 +8,7 @@ from code_watermarking.models.model_loader import load_model
 
 from code_watermarking.watermark.entropy import shannon_entropy
 from code_watermarking.watermark.green_red import green_tokens
+from code_watermarking.watermark.stopping import HumanEvalStoppingCriteria, trim_humaneval_tail
 
 
 def logit_entropy(logits: Sequence[float]) -> float:
@@ -138,6 +139,7 @@ def generate(
     method: str,
     key: bytes = b"",
     device: str = "cpu",
+    stop_at_humaneval_boundary: bool = False,
 ) -> GenerationResult:
     """Generate one completion and record its token-aligned pre-bias trace."""
     if not prompt.strip():
@@ -174,6 +176,18 @@ def generate(
         entropy_threshold=threshold,
         record_entropy=True,
     )
+    def decode(tokens: list[int]) -> str:
+        return tokenizer.decode(
+            tokens, skip_special_tokens=False, clean_up_tokenization_spaces=False
+        )
+
+    stopping = {}
+    if stop_at_humaneval_boundary:
+        from transformers import StoppingCriteriaList
+
+        stopping["stopping_criteria"] = StoppingCriteriaList(
+            [HumanEvalStoppingCriteria(prompt_width, decode)]
+        )
     set_seed(config["seed"])
     sequences = model.generate(
         **inputs,
@@ -188,6 +202,7 @@ def generate(
         pad_token_id=tokenizer.pad_token_id
         if tokenizer.pad_token_id is not None else tokenizer.eos_token_id,
         return_dict_in_generate=False,
+        **stopping,
     )
     tokens = sequences[0, prompt_width:].tolist()
     entropies = processor.entropies
@@ -196,10 +211,11 @@ def generate(
     if tokens and tokens[-1] == tokenizer.eos_token_id:
         tokens.pop()
         entropies.pop()
+    if stop_at_humaneval_boundary:
+        tokens = trim_humaneval_tail(tokens, decode)
+        entropies = entropies[:len(tokens)]
     return {
-        "code": tokenizer.decode(
-            tokens, skip_special_tokens=False, clean_up_tokenization_spaces=False
-        ),
+        "code": decode(tokens),
         "token_ids": tokens,
         "entropies": entropies,
         "vocab_size": processor.vocab_size,
