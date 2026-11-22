@@ -8,9 +8,10 @@ We aim to reproduce CodeTracer and study whether LLMs can embed statistically de
 
 | GitHub | Responsibility |
 | --- | --- |
-| Pritosh-coder | Repository administration, baseline reproduction, experiment integration |
-| Uthith1233 | Watermark policy training and code generation |
-| Adarshpandey31 | Detection, robustness evaluation, and metrics |
+| Pritosh-coder | Repository administration, datasets, baseline reproduction, detection and metrics |
+| Uthith1233 | Watermark generation, robustness transformations, and policy training |
+
+Mentor (guidance and review, not a course member): Adarshpandey31
 
 ## Implementation status
 
