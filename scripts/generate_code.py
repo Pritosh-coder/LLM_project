@@ -17,6 +17,11 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--entropy-threshold", type=float)
+    parser.add_argument(
+        "--stop-at-humaneval-boundary",
+        action="store_true",
+        help="Stop at the first module-level line after the generated function body.",
+    )
     args = parser.parse_args()
 
     config = load_config(args.config)
@@ -36,6 +41,7 @@ def main() -> None:
         method=args.method,
         key=key,
         device=args.device,
+        stop_at_humaneval_boundary=args.stop_at_humaneval_boundary,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     write_jsonl(args.output, [result])
