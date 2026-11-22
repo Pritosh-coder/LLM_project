@@ -1,0 +1,4 @@
+model_id: infly/OpenCoder-1.5B-Instruct
+revision: null # Set an immutable Hugging Face commit before running.
+trust_remote_code: false
+dtype: auto

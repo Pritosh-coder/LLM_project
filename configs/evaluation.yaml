@@ -1,0 +1,22 @@
+seed: 42
+datasets:
+  humaneval:
+    id: openai/openai_humaneval
+    config: openai_humaneval
+    revision: null
+    split: test
+    expected_count: 164
+  mbpp:
+    id: google-research-datasets/mbpp
+    config: full
+    revision: null
+    split: test
+    expected_count: 500
+  humanevalpack:
+    id: bigcode/humanevalpack
+    configs: [python, java, js]
+    revision: null
+    split: test
+metrics: [pass_at_1, auroc, tpr_at_target_fpr]
+target_fpr: 0.01
+execution_backend: null

@@ -1,0 +1,17 @@
+seed: 42
+model_config: configs/models/opencoder_1_5b.yaml
+dataset:
+  id: google-research-datasets/mbpp
+  config: full
+  revision: null
+  split: train
+  expected_count: 374
+algorithm: grpo
+group_size: 8
+learning_rate: 0.00001
+kl_coefficient: 0.01
+clip_range: 0.2
+reward_weights:
+  correctness: 1.0
+  detectability: 0.25
+  robustness: 0.25

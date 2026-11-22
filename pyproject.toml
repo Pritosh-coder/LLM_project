@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=65,<81"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "code-watermarking"
+version = "0.1.0"
+description = "IIT Delhi Trustworthy LLMs code watermarking research scaffold"
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0,<7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3,<9", "ruff>=0.11,<0.12", "black>=25.1,<26"]
+metrics = ["scikit-learn>=1.6,<1.8"]
+research = [
+    "torch>=2.5,<3",
+    "transformers>=4.48,<5",
+    "datasets>=3.2,<4",
+    "huggingface-hub>=0.27,<1",
+    "accelerate>=1.2,<2",
+    "matplotlib>=3.9,<4",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100

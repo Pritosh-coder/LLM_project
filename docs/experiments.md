@@ -1,0 +1,3 @@
+# Experiments
+
+Use directories 01 through 05 for baseline reproduction, policy training, proposed method, robustness, and ablations. Save run manifests with configuration and revision information. Compare pass@1, AUROC, and TPR at a specified FPR. Calibrate thresholds on a separate validation set. Pair original and transformed samples by task and seed, and count failed transformations and invalid outputs. Report uncertainty and negative results, including loss of functionality, detection failures, and inconclusive comparisons. Ablate entropy gating, constraints, and each reward term where applicable.

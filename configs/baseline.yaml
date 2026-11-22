@@ -1,0 +1,8 @@
+seed: 42
+model_config: configs/models/opencoder_1_5b.yaml
+watermark_config: configs/watermark.yaml
+evaluation_config: configs/evaluation.yaml
+methods: [unwatermarked, green_red, sweet, code_tracer]
+upstream_revision: null
+max_new_tokens: 512
+temperature: 0.8

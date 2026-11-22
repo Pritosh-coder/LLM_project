@@ -1,0 +1,5 @@
+green_fraction: 0.5
+logit_bias: 2.0
+context_width: 1
+entropy_threshold: null
+key_environment_variable: CODE_WATERMARK_KEY

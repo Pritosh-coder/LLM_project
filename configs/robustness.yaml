@@ -1,0 +1,4 @@
+seed: 42
+transformations: [black, ruff, variable_renaming, comment_removal, llm_refactoring]
+refactoring_model_id: null
+refactoring_model_revision: null
