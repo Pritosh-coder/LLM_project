@@ -3,6 +3,7 @@ from math import log
 import pytest
 
 from code_watermarking.watermark.entropy import shannon_entropy
+from code_watermarking.watermark.generation import entropy_gated_green_tokens
 from code_watermarking.watermark.green_red import green_tokens
 
 
@@ -42,3 +43,29 @@ def test_green_list_depends_on_key_and_ordered_context():
 def test_green_list_rejects_invalid_parameters(context, size, key, fraction):
     with pytest.raises(ValueError):
         green_tokens(context, size, key=key, fraction=fraction)
+
+
+def test_entropy_gate_selects_green_ids_at_uniform_logits():
+    settings = dict(key=b"test", fraction=0.5, entropy_threshold=1.0)
+    selected = entropy_gated_green_tokens((1,), [1000.0] * 4, **settings)
+    assert selected == green_tokens((1,), 4, key=b"test", fraction=0.5)
+
+
+def test_entropy_gate_skips_low_entropy_and_masked_positions():
+    settings = dict(key=b"test", fraction=0.5, entropy_threshold=0.1)
+    assert not entropy_gated_green_tokens((1,), [1000.0, 0.0, 0.0, 0.0], **settings)
+    assert not entropy_gated_green_tokens((1,), [0.0, -float("inf")], **settings)
+
+
+def test_null_threshold_keeps_green_red_enabled():
+    selected = entropy_gated_green_tokens(
+        (1,), [1000.0, 0.0, 0.0, 0.0], key=b"test", fraction=0.5, entropy_threshold=None
+    )
+    assert selected == green_tokens((1,), 4, key=b"test", fraction=0.5)
+
+
+def test_entropy_gate_rejects_all_masked_logits():
+    with pytest.raises(ValueError, match="finite logit"):
+        entropy_gated_green_tokens(
+            (1,), [-float("inf")] * 4, key=b"test", fraction=0.5, entropy_threshold=0.5
+        )
