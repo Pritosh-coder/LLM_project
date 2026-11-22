@@ -8,15 +8,18 @@ We aim to reproduce CodeTracer and study whether LLMs can embed statistically de
 
 | GitHub | Responsibility |
 | --- | --- |
-| Pritosh-coder | Repository administration, baseline reproduction, experiment integration |
-| Uthith1233 | Watermark policy training and code generation |
-| Adarshpandey31 | Detection, robustness evaluation, and metrics |
+| Pritosh-coder | Repository administration, datasets, baseline reproduction, detection and metrics |
+| Uthith1233 | Watermark generation, robustness transformations, and policy training |
+
+Mentor (guidance and review, not a course member): Adarshpandey31
 
 ## Implementation status
 
 **Available:** YAML loading, Python seeding and static syntax validation, entropy, Z-score, AUROC, scalar reward aggregation, and lightweight tests.
 
 **Planned:** Dataset ingestion, model loading, Green-Red and entropy-gated generation, upstream CodeTracer reproduction, learned policy and GRPO training, standalone detection, robustness transformations, sandbox-backed functional evaluation, and end-to-end experiments. Planned commands parse their arguments and configuration, then return an explicit TODO status.
+
+**Start here:** [team guide](docs/team_guide.md) for lanes, the shared record format and milestones.
 
 ## Repository layout
 
