@@ -3,6 +3,7 @@ from math import log
 import pytest
 
 from code_watermarking.watermark.entropy import shannon_entropy
+from code_watermarking.watermark.green_red import green_tokens
 
 
 def test_uniform_entropy():
@@ -12,3 +13,32 @@ def test_uniform_entropy():
 def test_reject_unnormalized_entropy():
     with pytest.raises(ValueError):
         shannon_entropy([0.5, 0.3])
+
+
+def test_green_list_is_repeatable_and_has_fixed_size():
+    first = green_tokens((1, 2), 41, key=b"test", fraction=0.5)
+    assert len(first) == 20
+    assert first <= set(range(41))
+    assert first == green_tokens((1, 2), 41, key=b"test", fraction=0.5)
+
+
+def test_green_list_depends_on_key_and_ordered_context():
+    first = green_tokens((1, 2), 64, key=b"test", fraction=0.5)
+    assert first != green_tokens((2, 1), 64, key=b"test", fraction=0.5)
+    assert first != green_tokens((1, 2), 64, key=b"other", fraction=0.5)
+
+
+@pytest.mark.parametrize(
+    ("context", "size", "key", "fraction"),
+    [
+        ((), 8, b"test", 0.5),
+        ((8,), 8, b"test", 0.5),
+        ((1,), 8, b"", 0.5),
+        ((1,), 1, b"test", 0.5),
+        ((1,), 8, b"test", 0.01),
+        ((1,), 8, b"test", float("nan")),
+    ],
+)
+def test_green_list_rejects_invalid_parameters(context, size, key, fraction):
+    with pytest.raises(ValueError):
+        green_tokens(context, size, key=key, fraction=fraction)
