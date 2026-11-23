@@ -10,8 +10,9 @@ from code_watermarking.utils.config import load_config
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default="configs/evaluation.yaml")
-    parser.add_argument("--output", type=Path, default=Path("data/processed/humaneval.jsonl"))
+    parser.add_argument("--config", default="configs/evaluation.yaml", help="Benchmark configuration")
+    parser.add_argument("--output", type=Path, default=Path("data/processed/humaneval.jsonl"),
+                        help="Destination for normalized HumanEval tasks")
     args = parser.parse_args()
 
     settings = load_config(args.config)["datasets"]["humaneval"]
