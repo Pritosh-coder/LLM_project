@@ -45,7 +45,7 @@ def _transform_body(code: str, transformation: str, seed: int, *, prompt: str) -
     return transformed[len(_WRAPPER) :]
 
 
-def _validate_record(record: dict[str, Any], threshold: float) -> None:
+def _validate_record(record: dict[str, Any]) -> None:
     width = record.get("context_width")
     token_ids = record.get("token_ids")
     entropies = record.get("entropies")
@@ -61,8 +61,6 @@ def _validate_record(record: dict[str, Any], threshold: float) -> None:
         value is None or not isfinite(value) or value < 0 for value in entropies[width:]
     ):
         raise ValueError("Record contains invalid entropy values")
-    if record.get("method") == "sweet" and record.get("entropy_threshold") != threshold:
-        raise ValueError("SWEET record threshold differs from the manifest")
 
 
 def _compare(
@@ -74,12 +72,12 @@ def _compare(
     tokenizer: Any,
     device: str,
     key: bytes,
-    threshold: float,
+    thresholds: dict[str, float],
     entropy_atol: float,
     transformation: str,
     seed: int,
 ) -> dict[str, Any]:
-    _validate_record(record, threshold)
+    _validate_record(record)
     code = record["code"]
     ast.parse(prompt + code, type_comments=True)
     width = record["context_width"]
@@ -93,7 +91,9 @@ def _compare(
     pairs = list(zip(saved_trace[width:], replay[width:], strict=True))
     max_difference = max(abs(saved - fresh) for saved, fresh in pairs)
     gate_mismatches = sum(
-        (saved > threshold) != (fresh > threshold) for saved, fresh in pairs
+        (saved > threshold) != (fresh > threshold)
+        for saved, fresh in pairs
+        for threshold in thresholds.values()
     )
     replay_report = {
         "tokens_compared": len(pairs),
@@ -132,12 +132,15 @@ def _compare(
             "green_red": detect(
                 text, {**record, "entropy_threshold": None}, **tokenization
             ),
-            "sweet": detect(
-                text,
-                {**record, "entropy_threshold": threshold},
-                entropies=trace,
-                **tokenization,
-            ),
+            **{
+                label: detect(
+                    text,
+                    {**record, "entropy_threshold": threshold},
+                    entropies=trace,
+                    **tokenization,
+                )
+                for label, threshold in thresholds.items()
+            },
         }
     return {
         "status": "ok",
@@ -148,9 +151,9 @@ def _compare(
     }
 
 
-def _summarize(results: list[dict[str, Any]], seed: int) -> list[dict[str, Any]]:
+def _summarize(results: list[dict[str, Any]], seed: int, methods=_METHODS, detectors=("green_red", "sweet")) -> list[dict[str, Any]]:
     summary: list[dict[str, Any]] = []
-    for method in _METHODS:
+    for method in methods:
         group = [result for result in results if result["method"] == method]
         valid = [result for result in group if result["status"] == "ok"]
         item: dict[str, Any] = {
@@ -159,7 +162,7 @@ def _summarize(results: list[dict[str, Any]], seed: int) -> list[dict[str, Any]]
             "statuses": dict(Counter(result["status"] for result in group)),
             "changed": sum(result["changed"] for result in valid),
         }
-        for detector in ("green_red", "sweet"):
+        for detector in detectors:
             before = [
                 result["original"][detector]["z_score"]
                 if result["status"] == "ok" and result["changed"]
@@ -210,9 +213,17 @@ def main() -> None:
 
     manifest = json.loads((args.source / "manifest.json").read_text(encoding="utf-8"))
     task_ids = manifest["task_ids"]
-    threshold = manifest["sweet_entropy_threshold"]
-    if not task_ids or not isfinite(threshold):
-        parser.error("manifest has no tasks or valid SWEET threshold")
+    thresholds = manifest.get("sweet_arms")
+    if thresholds is None:
+        thresholds = {"sweet": manifest["sweet_entropy_threshold"]}
+    if not task_ids or not thresholds or any(
+        not label.startswith("sweet") or not label.replace("_", "").isalnum()
+        or not isfinite(value) or value < 0
+        for label, value in thresholds.items()
+    ):
+        parser.error("manifest has no tasks or valid SWEET arms")
+    methods = ("unwatermarked", "green_red", *thresholds)
+    detectors = ("green_red", *thresholds)
 
     model_config = manifest["model"]
     model, tokenizer = load_model(
@@ -229,11 +240,16 @@ def main() -> None:
             tag = task_id.replace("/", "_")
             prompt = (args.source / f"{tag}.prompt.txt").read_text(encoding="utf-8")
             prompt_ids = tokenizer(prompt)["input_ids"]
-            for method_index, method in enumerate(_METHODS):
+            for method in methods:
                 record = json.loads(
                     (args.source / f"{tag}_{method}.jsonl").read_text(encoding="utf-8")
                 )
                 try:
+                    expected_method = "sweet" if method in thresholds else method
+                    if record["method"] != expected_method or (
+                        method in thresholds and record["entropy_threshold"] != thresholds[method]
+                    ):
+                        raise ValueError("Generation method or threshold differs from manifest")
                     payload = _compare(
                         record=record,
                         prompt=prompt,
@@ -242,10 +258,10 @@ def main() -> None:
                         tokenizer=tokenizer,
                         device=args.device,
                         key=key,
-                        threshold=threshold,
+                        thresholds=thresholds,
                         entropy_atol=args.entropy_atol,
                         transformation=args.transformation,
-                        seed=args.seed + task_index * len(_METHODS) + method_index,
+                        seed=args.seed + task_index,
                     )
                 except (SyntaxError, TransformationError, ValueError) as error:
                     payload = {"status": "comparison_error", "error": str(error)}
@@ -260,7 +276,7 @@ def main() -> None:
         "source_manifest": manifest,
         "entropy_tolerance_nats": args.entropy_atol,
         "seed": args.seed,
-        "methods": _summarize(results, args.seed),
+        "methods": _summarize(results, args.seed, methods, detectors),
     }
     (args.output / "summary.json").write_text(
         json.dumps(summary, indent=2, allow_nan=False) + "\n",
