@@ -12,6 +12,7 @@ def recompute_entropy_trace(
     *,
     context_width: int,
     device: str = "cpu",
+    cached: bool = False,
 ) -> tuple[list[float | None], int]:
     """Teacher-force the completion and return its raw-logit entropy trace.
 
@@ -25,6 +26,26 @@ def recompute_entropy_trace(
 
     import torch
 
+    if cached:
+        trace: list[float | None] = []
+        with torch.inference_mode():
+            inputs = torch.tensor([list(prompt_ids)], device=device)
+            output = model(input_ids=inputs, use_cache=True, return_dict=True)
+            for index, token in enumerate(completion_ids):
+                trace.append(
+                    None if index < context_width else logit_entropy(output.logits[0, -1].tolist())
+                )
+                if index + 1 < len(completion_ids):
+                    if output.past_key_values is None:
+                        raise ValueError("Model did not return a KV cache")
+                    output = model(
+                        input_ids=torch.tensor([[token]], device=device),
+                        past_key_values=output.past_key_values,
+                        use_cache=True,
+                        return_dict=True,
+                    )
+            return trace, output.logits.shape[-1]
+
     ids = list(prompt_ids) + list(completion_ids)
     with torch.inference_mode():
         # The last completion token is a target, so it need not be forwarded.
@@ -32,7 +53,7 @@ def recompute_entropy_trace(
         logits = model(input_ids=inputs, use_cache=False, return_dict=True).logits
         vocab_size = logits.shape[-1]
         warmup = min(context_width, len(completion_ids))
-        trace: list[float | None] = [None] * warmup
+        trace = [None] * warmup
         first = len(prompt_ids) + warmup - 1
         last = len(ids) - 1
         for position in range(first, last):
