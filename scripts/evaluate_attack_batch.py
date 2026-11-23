@@ -76,6 +76,7 @@ def _compare(
     entropy_atol: float,
     transformation: str,
     seed: int,
+    replay_only: bool = False,
 ) -> dict[str, Any]:
     _validate_record(record)
     code = record["code"]
@@ -102,7 +103,24 @@ def _compare(
         "tolerance_nats": entropy_atol,
     }
     if max_difference > entropy_atol or gate_mismatches:
+        differences = []
+        for index, (saved, fresh) in enumerate(pairs, start=width):
+            flipped = [
+                name for name, threshold in thresholds.items()
+                if (saved > threshold) != (fresh > threshold)
+            ]
+            if flipped or abs(saved - fresh) > entropy_atol:
+                differences.append({
+                    "completion_token_index": index,
+                    "token_id": original_ids[index],
+                    "saved_entropy_nats": saved,
+                    "replayed_entropy_nats": fresh,
+                    "flipped_gates": flipped,
+                })
+        replay_report["mismatched_positions"] = differences
         return {"status": "replay_mismatch", "replay": replay_report}
+    if replay_only:
+        return {"status": "replay_ok", "replay": replay_report}
 
     transformed = _transform_body(code, transformation, seed, prompt=prompt)
     ast.parse(prompt + transformed, type_comments=True)
@@ -196,6 +214,7 @@ def main() -> None:
     parser.add_argument("--entropy-atol", type=float, default=0.05)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--watermark-config", default="configs/watermark.yaml")
+    parser.add_argument("--replay-only", action="store_true", help="Skip transforms and scoring")
     args = parser.parse_args()
 
     if not isfinite(args.entropy_atol) or args.entropy_atol < 0:
@@ -262,6 +281,7 @@ def main() -> None:
                         entropy_atol=args.entropy_atol,
                         transformation=args.transformation,
                         seed=args.seed + task_index,
+                        replay_only=args.replay_only,
                     )
                 except (SyntaxError, TransformationError, ValueError) as error:
                     payload = {"status": "comparison_error", "error": str(error)}
@@ -276,7 +296,13 @@ def main() -> None:
         "source_manifest": manifest,
         "entropy_tolerance_nats": args.entropy_atol,
         "seed": args.seed,
-        "methods": _summarize(results, args.seed, methods, detectors),
+        "replay_only": args.replay_only,
+        "methods": (
+            [{"method": method, "statuses": dict(Counter(
+                row["status"] for row in results if row["method"] == method
+            ))} for method in methods]
+            if args.replay_only else _summarize(results, args.seed, methods, detectors)
+        ),
     }
     (args.output / "summary.json").write_text(
         json.dumps(summary, indent=2, allow_nan=False) + "\n",
