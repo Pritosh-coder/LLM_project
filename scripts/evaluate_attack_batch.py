@@ -89,10 +89,11 @@ def _compare(
     if vocab_size != record["vocab_size"]:
         raise ValueError("Replay vocabulary differs from the generation record")
     pairs = list(zip(saved_trace[width:], replay[width:], strict=True))
-    max_difference = max(abs(saved - fresh) for saved, fresh in pairs
-        for threshold in thresholds.values())
+    max_difference = max(abs(saved - fresh) for saved, fresh in pairs)
     gate_mismatches = sum(
-        (saved > threshold) != (fresh > threshold) for saved, fresh in pairs
+        (saved > threshold) != (fresh > threshold)
+        for saved, fresh in pairs
+        for threshold in thresholds.values()
     )
     replay_report = {
         "tokens_compared": len(pairs),
