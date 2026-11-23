@@ -132,7 +132,7 @@ def _compare(
         else original_ids
     )
     transformed_trace, transformed_vocab = recompute_entropy_trace(
-        model, prompt_ids, transformed_ids, context_width=width, device=device
+        model, prompt_ids, transformed_ids, context_width=width, device=device, cached=cached_replay
     )
     if transformed_vocab != vocab_size:
         raise ValueError("Transformed vocabulary differs from the original")
@@ -219,8 +219,8 @@ def main() -> None:
     parser.add_argument("--cached-replay", action="store_true", help="Use incremental KV replay")
     parser.add_argument("--task-id", action="append", help="Limit diagnostic to this task ID")
     args = parser.parse_args()
-    if (args.cached_replay or args.task_id) and not args.replay_only:
-        parser.error("--cached-replay and --task-id require --replay-only")
+    if args.task_id and not args.replay_only:
+        parser.error("--task-id requires --replay-only")
 
     if not isfinite(args.entropy_atol) or args.entropy_atol < 0:
         parser.error("entropy-atol must be finite and nonnegative")
@@ -299,7 +299,7 @@ def main() -> None:
                 results.append(entry)
                 stream.write(json.dumps(entry, allow_nan=False) + "\n")
                 stream.flush()
-            print(task_id, [item["status"] for item in results[-3:]], flush=True)
+            print(task_id, [item["status"] for item in results[-len(methods):]], flush=True)
 
     summary = {
         "transformation": args.transformation,
