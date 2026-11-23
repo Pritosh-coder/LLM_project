@@ -27,14 +27,17 @@ _TRANSFORMATIONS = ("ruff", "comment_removal", "variable_renaming")
 _WRAPPER = "def _completion():\n"
 
 
-def _transform_body(code: str, transformation: str, seed: int) -> str:
+def _transform_body(code: str, transformation: str, seed: int, *, prompt: str) -> str:
     if transformation == "ruff":
         return format_function_body(code)
     wrapped = _WRAPPER + code
     if transformation == "comment_removal":
         transformed = strip_comments_and_docstrings(wrapped)
     elif transformation == "variable_renaming":
-        transformed = rename_identifiers(wrapped, seed=seed)
+        transformed = rename_identifiers(prompt + code, seed=seed)
+        if not transformed.startswith(prompt):
+            raise TransformationError("Identifier renaming changed the HumanEval prompt")
+        return transformed[len(prompt) :]
     else:
         raise ValueError(f"Unknown transformation: {transformation}")
     if not transformed.startswith(_WRAPPER):
@@ -101,7 +104,7 @@ def _compare(
     if max_difference > entropy_atol or gate_mismatches:
         return {"status": "replay_mismatch", "replay": replay_report}
 
-    transformed = _transform_body(code, transformation, seed)
+    transformed = _transform_body(code, transformation, seed, prompt=prompt)
     ast.parse(prompt + transformed, type_comments=True)
     changed = transformed != code
     transformed_ids = (
