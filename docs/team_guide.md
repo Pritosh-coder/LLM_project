@@ -16,6 +16,8 @@ python -m pip install -r requirements.txt
 python -m pytest && ruff check .
 ```
 
+> Also read: [project plan](project_plan.md) · [pipeline flow](pipeline.md) · [metrics](metrics.md)
+
 ## 1. The shared contract (read this first)
 
 All stages exchange **JSON Lines** files of the dataclasses in `src/code_watermarking/schema.py`:

@@ -19,7 +19,7 @@ Mentor (guidance and review, not a course member): Adarshpandey31
 
 **Planned:** Dataset ingestion, model loading, Green-Red and entropy-gated generation, upstream CodeTracer reproduction, learned policy and GRPO training, standalone detection, robustness transformations, sandbox-backed functional evaluation, and end-to-end experiments. Planned commands parse their arguments and configuration, then return an explicit TODO status.
 
-**Start here:** [team guide](docs/team_guide.md) for lanes, the shared record format and milestones.
+**Start here:** [team guide](docs/team_guide.md) for lanes and workflow, [project plan](docs/project_plan.md) for research questions and milestones, [pipeline flow](docs/pipeline.md) for how data moves between stages, and [metrics](docs/metrics.md) for exact metric definitions and report tables.
 
 ## Repository layout
 
