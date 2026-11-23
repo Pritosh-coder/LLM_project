@@ -24,7 +24,7 @@ flowchart LR
 | 1 | Data | `scripts/download_datasets.py` | HF datasets (pinned revisions) | `data/processed/<dataset>.jsonl` (`Task`) | Pritosh |
 | 2 | Generation | `scripts/generate_code.py --method <m>` | `Task` | `GeneratedSample` | Uthith |
 | 3 | Functionality | `scripts/evaluate_functionality.py` | `GeneratedSample` + task tests | pass/fail, syntax validity | Pritosh |
-| 4 | Robustness | `scripts/evaluate_robustness.py` | `GeneratedSample` | `TransformedSample` (incl. `identity`) | Uthith |
+| 4 | Robustness | `scripts/evaluate_attack_batch.py` | Saved HumanEval generation manifest and completions | `results.jsonl`, `summary.json`, verified ZIP | Uthith |
 | 5 | Detection | `scripts/detect_watermark.py` | `TransformedSample` | `DetectionResult` | Pritosh |
 | 6 | Metrics | `scripts/run_baseline.py`, `scripts/run_ablations.py` | functionality + detections | `results/tables/*.csv`, `results/figures/*` | Pritosh |
 | 7 | Training | `scripts/train_policy.py` | `Task` (MBPP train) + reward signals | checkpoint in `checkpoints/`, then Hugging Face | Uthith |
