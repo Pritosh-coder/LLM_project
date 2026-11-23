@@ -77,6 +77,7 @@ def _compare(
     transformation: str,
     seed: int,
     replay_only: bool = False,
+    cached_replay: bool = False,
 ) -> dict[str, Any]:
     _validate_record(record)
     code = record["code"]
@@ -85,7 +86,7 @@ def _compare(
     original_ids = record["token_ids"]
     saved_trace = record["entropies"]
     replay, vocab_size = recompute_entropy_trace(
-        model, prompt_ids, original_ids, context_width=width, device=device
+        model, prompt_ids, original_ids, context_width=width, device=device, cached=cached_replay
     )
     if vocab_size != record["vocab_size"]:
         raise ValueError("Replay vocabulary differs from the generation record")
@@ -215,7 +216,11 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--watermark-config", default="configs/watermark.yaml")
     parser.add_argument("--replay-only", action="store_true", help="Skip transforms and scoring")
+    parser.add_argument("--cached-replay", action="store_true", help="Use incremental KV replay")
+    parser.add_argument("--task-id", action="append", help="Limit diagnostic to this task ID")
     args = parser.parse_args()
+    if (args.cached_replay or args.task_id) and not args.replay_only:
+        parser.error("--cached-replay and --task-id require --replay-only")
 
     if not isfinite(args.entropy_atol) or args.entropy_atol < 0:
         parser.error("entropy-atol must be finite and nonnegative")
@@ -232,6 +237,10 @@ def main() -> None:
 
     manifest = json.loads((args.source / "manifest.json").read_text(encoding="utf-8"))
     task_ids = manifest["task_ids"]
+    if args.task_id:
+        if not set(args.task_id).issubset(task_ids):
+            parser.error("requested task ID is missing from the source manifest")
+        task_ids = [task for task in task_ids if task in args.task_id]
     thresholds = manifest.get("sweet_arms")
     if thresholds is None:
         thresholds = {"sweet": manifest["sweet_entropy_threshold"]}
@@ -282,6 +291,7 @@ def main() -> None:
                         transformation=args.transformation,
                         seed=args.seed + task_index,
                         replay_only=args.replay_only,
+                        cached_replay=args.cached_replay,
                     )
                 except (SyntaxError, TransformationError, ValueError) as error:
                     payload = {"status": "comparison_error", "error": str(error)}
@@ -297,6 +307,8 @@ def main() -> None:
         "entropy_tolerance_nats": args.entropy_atol,
         "seed": args.seed,
         "replay_only": args.replay_only,
+        "cached_replay": args.cached_replay,
+        "evaluated_task_ids": task_ids,
         "methods": (
             [{"method": method, "statuses": dict(Counter(
                 row["status"] for row in results if row["method"] == method
