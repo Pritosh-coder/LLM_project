@@ -25,9 +25,18 @@ The direct-exit patch intercepts os._exit, posix._exit and sys.exit. Trusted boo
 
 ## Verified precursor and integration validation
 
-The standalone patched runner produced the expected six regression outcomes on IIT Delhi HPC. The 164 HumanEval canonical tasks all passed. These results validate the standalone precursor. Rerun the checks through the integrated evaluate_correctness entry point before declaring repository backend validation complete.
+The standalone patched runner produced the expected six regression outcomes on IIT Delhi HPC. The 164 HumanEval canonical tasks all passed. The integrated evaluate_correctness entry point was subsequently validated on the same six regression cases and 164 canonical tasks. All 170 outcomes matched their expectations. This validates direct-exit handling and canonical compatibility for the tested configuration; the adversarial grading limitations above remain applicable.
 
 - Canonical records: functional_results_7c3c17e847a6.jsonl, SHA-256 5c660604fa5fd2ae38452c0948fbc14dba99b583a32bad3479dfacab1817012b.
 - Exit regression records: functional_results_be682e3364ce.jsonl, SHA-256 4457ea9c11a320a9f1a97fa4a1e0b110cdc3de09bba99097f1bb2a68dbe74583.
 - Both artifacts were downloaded from the HPC run directories and verified locally.
 - Local protocol unit tests use mocked launchers. They exercise disabled defaults, empty-test rejection and validated result parsing.
+
+
+## Integrated HPC artifact
+
+The integrated run used Python 3.10.13 on the PBS compute host and the vetted Python 3.11 SIF. The tested backend code came from commit 026251ea7e4af063513933139c34edf920d6eb9e. Module blob hashes were verified before import.
+
+The result artifact is integrated_validation170.jsonl, SHA-256 ccf7821a2b20786d0e8290bf6f7f6c80ef70e149f87a216a01d3314ea07669d5. Its HPC path is /home/bird/mtech/jrb252025/integrated-backend-sjb9fiz_/integrated_validation170.jsonl. Each record includes the SHA-256 of the submitted program, expected status, actual status and passed flag.
+
+Local verification confirmed 170 records, exactly one per expected case, 164 canonical passes, and the six regression outcomes (one pass, four failures and one timeout). Every passed flag agreed with its expected status.
