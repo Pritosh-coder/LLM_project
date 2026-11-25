@@ -51,7 +51,7 @@ Local verification confirmed 170 records, exactly one per expected case, 164 can
 
 ## Separate HumanEval grader
 
-The experimental HumanEval path uses `evaluate_humaneval(source, tests, entry_point, image_path=...)`. Supply official benchmark test code from a trusted source. The host runs its `check(candidate)` harness against a proxy. Apptainer runs only the candidate and receives one call at a time. The worker never receives the assertions or the expected answers. The proxy accepts only bounded data frames for the current request. Missing replies, wrong request IDs, invalid data and timeouts cannot produce a pass. The worker is limited to one task and is stopped when grading ends.
+The experimental HumanEval path uses `evaluate_humaneval(source, tests, entry_point, image_path=...)`. Supply official benchmark test code and, for tasks with prompt helpers, pass the official prompt separately as `trusted_prompt`. Both execute in the host grader. Candidate source goes only to the worker. A test that uses the entry point by name calls the same worker proxy as `candidate(...)`. This preserves the three self-comparisons and the four fixed-answer checks in HumanEval/33. The host runs its `check(candidate)` harness against a proxy. Apptainer runs only the candidate and receives one call at a time. The worker never receives the assertions or the expected answers. The proxy accepts only bounded data frames for the current request. Missing replies, wrong request IDs, invalid data and timeouts cannot produce a pass. The worker is limited to one task and is stopped when grading ends.
 
 The protocol preserves built-in Python data types including tuples, lists and dictionaries. It sends copies of values across the process boundary. Tasks that depend on object identity, mutation of arguments in the grader, or arbitrary objects need separate support. The older `evaluate_correctness` interface remains restricted to explicitly trusted reference programs.
 
@@ -71,4 +71,6 @@ PYTHONPATH=src python3 scripts/validate_humaneval_worker.py run \
   --output "$HOME/humaneval164-worker-validation.jsonl"
 ```
 
-The CLI opens a new results file, runs five smoke cases, and starts canonical validation only when all five match. Review `SMOKE 5/5` and the final `CANONICAL` count. The new path still requires an end-to-end HPC run. The earlier 170 results apply to the predecessor backend.
+The CLI opens a new results file, runs five smoke cases, and starts canonical validation only when all five match. Review `SMOKE 5/5` and the final `CANONICAL` count. The CLI verifies the pinned reference contents before starting a worker. Repeat `--task HumanEval/N` to select a subset after validation.
+
+The first HPC run with the corrected launcher passed all five smoke checks and 160/164 canonical cases. HumanEval/32, /38 and /50 require prompt helpers in the trusted check namespace. HumanEval/33 references the candidate by its entry-point name. Full HPC validation with these bindings is pending. The earlier 170 results apply to the predecessor backend.

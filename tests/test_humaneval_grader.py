@@ -78,3 +78,25 @@ class VerdictTests(unittest.TestCase):
                     ),
                     expected == 5,
                 )
+
+    def test_official_prompt_helpers_and_named_calls_use_the_expected_namespaces(self):
+        @contextmanager
+        def worker(source, entry_point, *, image_path):
+            yield call
+
+        prompt = "def double(x): return x * 2\ndef target(x): pass"
+        tests = (
+            "def check(candidate):\n"
+            "    assert candidate(3) == double(3)\n"
+            "    assert target(4) == 8"
+        )
+        with patch.object(grader, "isolated_candidate", worker):
+            for reply, expected in ((8, True), (-1, False)):
+                with self.subTest(reply=reply):
+                    call = Mock(side_effect=[6, reply])
+                    passed = grader.evaluate_humaneval(
+                        "isolated candidate source", tests, "target",
+                        image_path="/vetted.sif", trusted_prompt=prompt,
+                    )
+                    self.assertEqual(passed, expected)
+                    self.assertEqual([args.args for args in call.call_args_list], [(3,), (4,)])

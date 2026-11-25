@@ -1,6 +1,7 @@
 """Validate the isolated grader on a PBS compute node with trusted reference data."""
 
 import argparse
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -9,10 +10,16 @@ from urllib.request import urlopen
 from code_watermarking.evaluation.humaneval_grader import evaluate_humaneval
 from code_watermarking.utils.humaneval_transport import CandidateTransportError
 
+# Hash the grading fields of the pinned HumanEval revision in task-ID order.
+REFERENCE_SHA256 = "3b7e92fa0c964b3141016785053929270423f163e02606f47bd07a2d8ce2127f"
 
-def evaluate(source, tests, entry_point, image):
+
+def evaluate(source, tests, entry_point, image, *, trusted_prompt=""):
     try:
-        return evaluate_humaneval(source, tests, entry_point, image_path=image), ""
+        passed = evaluate_humaneval(
+            source, tests, entry_point, image_path=image, trusted_prompt=trusted_prompt,
+        )
+        return passed, ""
     except CandidateTransportError as error:
         return False, str(error)
 
@@ -27,17 +34,23 @@ def prepare(output):
     )
     with urlopen(url, timeout=90) as response:
         rows = parquet.read_table(io.BytesIO(response.read())).to_pylist()
-    validate_ids(rows)
+    validate_reference(rows)
     with output.open("x", encoding="utf-8") as stream:
         for row in rows:
             print(json.dumps(row), file=stream)
     print(output)
 
 
-def validate_ids(rows):
+def validate_reference(rows):
     expected = {f"HumanEval/{index}" for index in range(164)}
     if len(rows) != 164 or {row["task_id"] for row in rows} != expected:
         raise ValueError("Expected the 164 distinct official HumanEval tasks")
+
+    fields = ("task_id", "entry_point", "prompt", "test", "canonical_solution")
+    records = [[row[k] for k in fields] for row in sorted(rows, key=lambda r: r["task_id"])]
+    payload = json.dumps(records, ensure_ascii=True, separators=(",", ":")).encode("ascii")
+    if hashlib.sha256(payload).hexdigest() != REFERENCE_SHA256:
+        raise ValueError("Reference contents differ from the pinned HumanEval revision")
 
 
 def main():
@@ -49,6 +62,10 @@ def main():
     run.add_argument("--image", required=True)
     run.add_argument("--canonical-jsonl", type=Path, required=True)
     run.add_argument("--output", type=Path, required=True)
+    run.add_argument(
+        "--task", action="append", metavar="HumanEval/N",
+        help="Run a specific canonical task after smoke checks. Repeat to select several.",
+    )
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.output)
@@ -56,7 +73,13 @@ def main():
     canonical = [
         json.loads(line) for line in args.canonical_jsonl.read_text(encoding="utf-8").splitlines()
     ]
-    validate_ids(canonical)
+    validate_reference(canonical)
+    if args.task:
+        selected = set(args.task)
+        unknown = selected.difference(row["task_id"] for row in canonical)
+        if unknown:
+            parser.error("Unknown tasks: " + ", ".join(sorted(unknown)))
+        canonical = [row for row in canonical if row["task_id"] in selected]
 
     tests = "def check(f):\n    assert f() == (1, 2)\n"
     smoke = (
@@ -85,11 +108,11 @@ def main():
         for row in canonical:
             passed, error = evaluate(
                 row["prompt"] + row["canonical_solution"],
-                row["test"], row["entry_point"], args.image,
+                row["test"], row["entry_point"], args.image, trusted_prompt=row["prompt"],
             )
             count += record(row["task_id"], passed, True, error)
-        print(f"CANONICAL {count}/164", flush=True)
-        if count != 164:
+        print(f"CANONICAL {count}/{len(canonical)}", flush=True)
+        if count != len(canonical):
             raise SystemExit(1)
 
 

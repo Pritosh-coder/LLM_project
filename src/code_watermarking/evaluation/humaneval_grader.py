@@ -34,17 +34,26 @@ def grade_humaneval(
     return calls > 0 and not worker_failed
 
 
-def evaluate_humaneval(source: str, tests: str, entry_point: str, *, image_path: str) -> bool:
+def evaluate_humaneval(
+    source: str, tests: str, entry_point: str, *, image_path: str, trusted_prompt: str = "",
+) -> bool:
     """Run a trusted benchmark harness with an isolated Python candidate.
 
-    The caller must obtain tests from a trusted benchmark. The candidate
-    source is sent only to the isolated worker.
+    Tests and the optional prompt execute on the grader and must come from a
+    trusted benchmark. Pass candidate code only in source, which goes to the worker.
     """
     namespace = {"__name__": "__trusted_tests__"}
+    if trusted_prompt:
+        exec(compile(trusted_prompt, "<trusted HumanEval prompt>", "exec"), namespace)
     exec(compile(tests, "<trusted HumanEval tests>", "exec"), namespace)
     check = namespace.get("check")
     if not callable(check):
         raise ValueError("HumanEval tests must define check(candidate)")
 
-    with isolated_candidate(source, entry_point, image_path=image_path) as proxy:
-        return grade_humaneval(check, proxy)
+    def run_check(proxy):
+        # Official tests can call the entry point by its global name as well as by argument.
+        namespace[entry_point] = proxy
+        check(proxy)
+
+    with isolated_candidate(source, entry_point, image_path=image_path) as candidate:
+        return grade_humaneval(run_check, candidate)
