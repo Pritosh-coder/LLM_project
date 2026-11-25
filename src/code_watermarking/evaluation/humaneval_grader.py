@@ -42,6 +42,9 @@ def evaluate_humaneval(
     Tests and the optional prompt execute on the grader and must come from a
     trusted benchmark. Pass candidate code only in source, which goes to the worker.
     """
+    if not __debug__:
+        raise RuntimeError("HumanEval requires Python assertions to be enabled")
+
     namespace = {"__name__": "__trusted_tests__"}
     if trusted_prompt:
         exec(compile(trusted_prompt, "<trusted HumanEval prompt>", "exec"), namespace)
