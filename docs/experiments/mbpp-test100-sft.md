@@ -26,6 +26,25 @@ The resource-limited IIT Delhi Apptainer runner executed 180 programs paired by 
 
 Task 177 crossed the cutoff in both arms and both failed the tests. Task 402 crossed it in the SFT arm and failed a supplementary sandbox test. Its control boundary was unresolved, so the supplementary result is excluded from the 90-pair table. Neither of the two detected SFT outputs passed the functional tests.
 
+## Source-text detection
+
+Retokenization reproduced the sampled token IDs for 279 of 280 exact-boundary solutions across calibration and test. MBPP/440 in the SFT arm changed from z = 1.786 to 1.361 and stayed below the cutoff. Recalibration from source text yielded the same strict cutoff, z > 6.454972243679028, and all test decisions matched the sampled-ID analysis. See `codetracer_text_detection_audit.zip`.
+
+## Ruff formatting
+
+Ruff 0.11.13 formatted all 188 exact-boundary test solutions using `ruff format --isolated --stdin-filename solution.py -`. Original and formatted code were both scored from source text with the same frozen detector and cutoff.
+
+| Method | Text changed | Scorable before → after | Positive before → after | Mean Δz on changed solutions scorable both times |
+|---|---:|---:|---:|---:|
+| Unwatermarked | 82/94 | 46 → 44 | 1 → 1 | +0.044 (40 solutions) |
+| CodeTracer SFT | 81/94 | 40 → 39 | 2 → 1 | −0.148 (36 solutions) |
+
+The watermarked output for MBPP/177 remained positive (7.839 → 7.603), and its control remained a false positive. The watermarked output for MBPP/402 fell below the cutoff (6.656 → 6.193). Both of those watermarked outputs failed their original functional tests.
+
+All 47 changed solutions that had passed the original tests passed again in the Apptainer sandbox after formatting (24/24 controls and 23/23 SFT solutions). Each functional result was matched to the formatted code by SHA-256. In this passing subset, 9 controls and 5 SFT solutions were scorable both times. Their mean Δz values were +0.028 and −0.083, respectively. Both arms had zero detections before and after formatting in this subset, so retention among functionally correct detections could not be estimated.
+
+Ruff detection records are in `codetracer_mbpp_test100_ruff.zip`. The sandbox retest records are in `functional_results_101513b24b44.jsonl`.
+
 ## Artifact provenance
 
 Generation run ID: `1d0038b1f0586bf8`. Calibration run ID: `efe81a1ddc09ea28`. The scored test archive is `codetracer_mbpp_test100_scored.zip`. Paired sandbox records are in `functional_results_e02b8d5f170e.jsonl`; the task 402 supplementary record is in `functional_results_34e70d2935cd.jsonl`. These filenames identify experiment artifacts held outside Git. The supplementary solution SHA-256 is `1a8f57ce050f8b578d14ff0e9f30cd2a26960614987caefaf48c468a6b09a428`.
