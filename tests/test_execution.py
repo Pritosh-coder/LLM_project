@@ -10,9 +10,21 @@ class ExecutionTests(unittest.TestCase):
         with self.assertRaises(NotImplementedError):
             execution.execute_code("x = 1", "assert x == 1", language="python")
 
+    def test_explicit_backend_still_rejects_untrusted_source(self):
+        with patch.object(execution.subprocess, "run") as run:
+            with self.assertRaises(PermissionError):
+                execution.execute_code(
+                    "x = 1", "assert x == 1", language="python",
+                    execution_backend="apptainer", image_path="/vetted.sif",
+                )
+            run.assert_not_called()
+
     def test_reject_empty_tests(self):
         with self.assertRaises(ValueError):
-            execution.execute_code("", "", language="python", execution_backend="apptainer")
+            execution.execute_code(
+                "", "", language="python", execution_backend="apptainer",
+                trusted_source=True,
+            )
 
     def test_validated_result_protocol(self):
         image = Mock()
@@ -33,6 +45,7 @@ class ExecutionTests(unittest.TestCase):
                 result = execution.execute_code(
                     "x = 1", "assert x == 1", language="python",
                     execution_backend="apptainer", image_path="/vetted.sif",
+                    trusted_source=True,
                 )
                 self.assertEqual(result["status"], expected)
                 self.assertEqual(result["passed"], expected == "pass")
