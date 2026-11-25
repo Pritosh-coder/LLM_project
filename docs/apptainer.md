@@ -33,6 +33,12 @@ The standalone patched runner produced the expected six regression outcomes on I
 - Local protocol unit tests use mocked launchers. They exercise disabled defaults, empty-test rejection and validated result parsing.
 
 
+## Verdict integrity blocker
+
+A follow-up HPC check confirmed that a candidate can terminate before the assertions run and still receive a passing verdict. The expected result was `passed: false`. The integrated backend returned `passed: true`. The 170 earlier checks cover canonical compatibility and the listed direct-exit cases.
+
+Keep this PR in draft. Before using this backend for untrusted evaluations or GRPO rewards, move the verdict decision into a trusted grader outside the candidate process. Candidate exit status alone must never authorize a pass. The grader should compare data-only results against trusted expectations and fail closed on missing or malformed results. Revalidate canonical cases and early-termination behavior on HPC after implementing that boundary.
+
 ## Integrated HPC artifact
 
 The integrated run used Python 3.10.13 on the PBS compute host and the vetted Python 3.11 SIF. The tested backend code came from commit 026251ea7e4af063513933139c34edf920d6eb9e. Module blob hashes were verified before import.
