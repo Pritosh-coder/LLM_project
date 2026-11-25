@@ -1,6 +1,6 @@
 # Apptainer execution backend
 
-Configure callers explicitly with `execution_backend="apptainer"` and `image_path="/absolute/path/python311.sif"`. Run inside a Linux PBS compute allocation with Apptainer and GNU timeout on PATH. With no backend selected, the previous disabled default still raises NotImplementedError.
+The draft backend accepts only trusted reference programs. Configure callers explicitly with `trusted_source=True`, `execution_backend="apptainer"` and `image_path="/absolute/path/python311.sif"`. Leave `trusted_source` at its default for generated code and GRPO rewards. The backend refuses those requests before launching a container. Run inside a Linux PBS compute allocation with Apptainer and GNU timeout on PATH. With no backend selected, the previous disabled default still raises NotImplementedError.
 
 ```python
 from code_watermarking.evaluation.functional_correctness import evaluate_correctness
@@ -10,6 +10,7 @@ result = evaluate_correctness(
     "assert add(2, 3) == 5",
     language="python",
     execution_backend="apptainer",
+    trusted_source=True,
     image_path="/absolute/path/python311.sif",
 )
 assert result["passed"]
