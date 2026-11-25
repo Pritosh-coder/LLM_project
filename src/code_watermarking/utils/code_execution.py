@@ -37,23 +37,7 @@ def execute_code(
         raise TypeError("source and tests must be strings")
     if not tests.strip():
         raise ValueError("Nonempty trusted tests are required")
-    if not sys.platform.startswith("linux") or not os.environ.get("PBS_JOBID"):
-        raise RuntimeError("Run inside a Linux PBS compute allocation")
-    if image_path is None:
-        raise ValueError("A vetted SIF image path is required")
-    image = Path(image_path).resolve(strict=True)
-    if not image.is_file():
-        raise ValueError("SIF image must be a regular file")
-    apptainer = shutil.which("apptainer")
-    timeout = shutil.which("timeout")
-    if apptainer is None or timeout is None:
-        raise RuntimeError("Apptainer and GNU timeout must be available")
-    command = [
-        timeout, "-k", "3s", "60s", apptainer, "exec", "--pwd", "/",
-        "--containall", "--cleanenv", "--no-home", "--no-mount",
-        "hostfs,bind-paths,cwd", "--net", "--network", "none",
-        str(image), "/usr/local/bin/python3", "-IB", "-c", _SUPERVISOR, _BOOT,
-    ]
+    command = apptainer_python_command(image_path, '-c', _SUPERVISOR, _BOOT)
     try:
         result = subprocess.run(
             command, cwd="/", input=json.dumps(source + "\n\n" + tests).encode(),
@@ -72,3 +56,24 @@ def execute_code(
         "stderr": result.stderr.decode(errors="replace")[-1500:]
                   or "Container returned an invalid result",
     }
+
+
+def apptainer_python_command(image_path: str | None, *python_args: str) -> list[str]:
+    """Build the restricted Python invocation for a vetted PBS image."""
+    if not sys.platform.startswith("linux") or not os.environ.get("PBS_JOBID"):
+        raise RuntimeError("Run inside a Linux PBS compute allocation")
+    if image_path is None:
+        raise ValueError("A vetted SIF image path is required")
+    image = Path(image_path).resolve(strict=True)
+    if not image.is_file():
+        raise ValueError("SIF image must be a regular file")
+    apptainer = shutil.which("apptainer")
+    timeout = shutil.which("timeout")
+    if apptainer is None or timeout is None:
+        raise RuntimeError("Apptainer and GNU timeout must be available")
+    return [
+        timeout, "-k", "3s", "60s", apptainer, "exec", "--pwd", "/",
+        "--containall", "--cleanenv", "--no-home", "--no-mount",
+        "hostfs,bind-paths,cwd", "--net", "--network", "none",
+        str(image), "/usr/local/bin/python3", "-IB", "-c", *python_args,
+    ]

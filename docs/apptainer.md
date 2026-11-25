@@ -47,3 +47,28 @@ The integrated run used Python 3.10.13 on the PBS compute host and the vetted Py
 The result artifact is integrated_validation170.jsonl, SHA-256 ccf7821a2b20786d0e8290bf6f7f6c80ef70e149f87a216a01d3314ea07669d5. Its HPC path is /home/bird/mtech/jrb252025/integrated-backend-sjb9fiz_/integrated_validation170.jsonl. Each record includes the SHA-256 of the submitted program, expected status, actual status and passed flag.
 
 Local verification confirmed 170 records, exactly one per expected case, 164 canonical passes, and the six regression outcomes (one pass, four failures and one timeout). Every passed flag agreed with its expected status.
+
+
+## Separate HumanEval grader
+
+The experimental HumanEval path uses `evaluate_humaneval(source, tests, entry_point, image_path=...)`. Supply official benchmark test code from a trusted source. The host runs its `check(candidate)` harness against a proxy. Apptainer runs only the candidate and receives one call at a time. The worker never receives the assertions or the expected answers. The proxy accepts only bounded data frames for the current request. Missing replies, wrong request IDs, invalid data and timeouts cannot produce a pass. The worker is limited to one task and is stopped when grading ends.
+
+The protocol preserves built-in Python data types including tuples, lists and dictionaries. It sends copies of values across the process boundary. Tasks that depend on object identity, mutation of arguments in the grader, or arbitrary objects need separate support. The older `evaluate_correctness` interface remains restricted to explicitly trusted reference programs.
+
+Prepare the reference input on a machine with network access and PyArrow installed:
+
+```bash
+PYTHONPATH=src python scripts/validate_humaneval_worker.py prepare --output humaneval164-reference.jsonl
+```
+
+Transfer that file and this checkout to HPC. On a Linux PBS compute allocation:
+
+```bash
+module load apps/apptainer/1.4.0
+PYTHONPATH=src python3 scripts/validate_humaneval_worker.py run \
+  --image "$HOME/codetracer-image.YCeAQe/python311.sif" \
+  --canonical-jsonl "$HOME/humaneval164-reference.jsonl" \
+  --output "$HOME/humaneval164-worker-validation.jsonl"
+```
+
+The CLI opens a new results file, runs five smoke cases, and starts canonical validation only when all five match. Review `SMOKE 5/5` and the final `CANONICAL` count. The new path still requires an end-to-end HPC run. The earlier 170 results apply to the predecessor backend.
