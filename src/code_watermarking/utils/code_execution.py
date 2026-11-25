@@ -17,10 +17,11 @@ _SUPERVISOR = "\nimport subprocess\nimport sys\n\ntry:\n    child = subprocess.r
 def execute_code(
     source: str, tests: str, *, language: str,
     execution_backend: str | None = None, image_path: str | None = None,
+    trusted_source: bool = False,
 ) -> dict:
     """Return passed, status and stderr after isolated test execution.
 
-    Select execution_backend='apptainer' and supply a vetted SIF image.
+    Select Apptainer only for trusted reference programs and supply a vetted SIF image.
     Other backends fail closed. Run inside a PBS compute allocation.
     Candidate code is interpreted only inside the container.
     """
@@ -28,6 +29,8 @@ def execute_code(
         raise NotImplementedError("Generated code execution is disabled")
     if execution_backend != "apptainer":
         raise ValueError("Unsupported execution backend")
+    if trusted_source is not True:
+        raise PermissionError("Apptainer backend is restricted to trusted reference programs")
     if language != "python":
         raise ValueError("Apptainer backend currently supports Python")
     if not isinstance(source, str) or not isinstance(tests, str):
