@@ -75,5 +75,5 @@ def apptainer_python_command(image_path: str | None, *python_args: str) -> list[
         timeout, "-k", "3s", "60s", apptainer, "exec", "--pwd", "/",
         "--containall", "--cleanenv", "--no-home", "--no-mount",
         "hostfs,bind-paths,cwd", "--net", "--network", "none",
-        str(image), "/usr/local/bin/python3", "-IB", "-c", *python_args,
+        str(image), "/usr/local/bin/python3", "-IB", *python_args,
     ]

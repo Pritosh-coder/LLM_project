@@ -26,6 +26,16 @@ class ExecutionTests(unittest.TestCase):
                 trusted_source=True,
             )
 
+    def test_launcher_forwards_python_arguments_once(self):
+        with patch.object(execution.sys, "platform", "linux"), \
+             patch.dict(execution.os.environ, {"PBS_JOBID": "test"}), \
+             patch.object(execution.shutil, "which", side_effect=lambda name: "/bin/" + name):
+            for arguments in [("-c", "pass"), ("-c", "pass", "argument")]:
+                with self.subTest(arguments=arguments):
+                    command = execution.apptainer_python_command(execution.sys.executable, *arguments)
+                    python_argv = command[command.index("/usr/local/bin/python3") + 1:]
+                    self.assertEqual(python_argv, ["-IB", *arguments])
+
     def test_validated_result_protocol(self):
         image = Mock()
         image.is_file.return_value = True
