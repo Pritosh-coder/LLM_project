@@ -4,6 +4,8 @@ IIT Delhi · Trustworthy LLMs (ELL8299/COL8383/COL873)
 
 We aim to reproduce CodeTracer and study whether LLMs can embed statistically detectable signatures into source code while preserving functional correctness and resisting routine code modifications. Experiments will measure the trade-offs between detectability, code quality, and robustness.
 
+[CodeTracer experiment report](docs/experiments/codetracer-experiment-report.md) covers the MBPP and HumanEval results and the Ruff robustness evaluation.
+
 ## Team
 
 | GitHub | Responsibility |
