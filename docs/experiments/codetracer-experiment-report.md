@@ -80,6 +80,12 @@ Three unresolved solution boundaries per arm count in the Pass@1 denominator. Al
 - Rollout ZIP SHA-256 `f6c7b4244ddba17b3d5675dce39e97da90c978a7d9bc37ddf9d63dfa5e66c41a`
 - HPC verdict JSONL SHA-256 `0e72e2f1ca377e2d70570934eb3ba4e4c38f420e26880237efa90525f245fbcb`
 
+### Fixed-bias and learning-rate sensitivity
+
+In a fresh 40-task MBPP test comparison, fixed bias 0, 1.5 and 3.0 achieved 13/40, 12/40 and 14/40 original Pass@1. Ruff retained every pass. The bias 3.0 arm gained three passes and lost two compared with bias 0. On the four scorable matched pairs that passed both original and Ruff tests in both arms, the mean post-Ruff Z-score gain was +0.785. [Fixed-bias results](grpo-mbpp-fixed-bias-test40.md)
+
+A training-only sweep repeated batch two with learning rates from `1e-5` to `3e-3`. It selected `3e-4` under preset KL and clipping limits. On a separate 40-task MBPP test cohort, the current checkpoint, larger update and fixed bias 3.0 all passed the same 23 tasks, before and after Ruff. The larger update changed one extracted solution, which failed in all arms, and had identical post-Ruff Z-scores to the current checkpoint across 11 scorable matched passing pairs. Fixed bias 3.0 increased mean post-Ruff Z-score by +0.440 across 10 scorable matched passing pairs. [Learning-rate results](grpo-mbpp-lr-test40.md)
+
 ## Interpretation and reproducibility
 
 The HumanEval follow-up shows score separation for the scorable subset. Abstention is common, and the MBPP cutoff yielded few positive detections. Report coverage alongside AUROC and preserve each benchmark's functional denominator.
