@@ -40,8 +40,25 @@ The detector achieved AUROC 0.756 on all 80 saved completion token sequences. Gr
 
 Artifacts are `qwen_humaneval_followup40.zip`, `qwen_humaneval_followup40_detection.zip` and the HPC verdicts in `qwen-humaneval-followup40.9lJixQ/results.jsonl`.
 
+## HumanEvalPack multilingual pilot
+
+Qwen2.5-Coder-1.5B-Instruct used the same pinned model and Green-Red configuration as the HumanEval follow-up. We generated one completion per arm on tasks 0–2 in Python, Java and JavaScript at dataset revision `9a41762f73a8cb23bb5811b73d5aab164efcf378`.
+
+| Language | Unwatermarked Pass@1 | Green-Red Pass@1 |
+|---|---:|---:|
+| Python | 1/3 | 2/3 |
+| Java | 3/3 | 2/3 |
+| JavaScript | 1/3 | 1/3 |
+| Total | 5/9 | 5/9 |
+
+Incomplete bodies count in the denominator. They affected Java/1 in the Green-Red arm and JavaScript/1 in both arms. The aggregate scores tie on this nine-task smoke sample. The sample leaves the effect by language uncertain.
+
+All nine canonical reference cases passed runtime checks. Java and JavaScript used Temurin 17.0.21.1 and Node.js 22.23.5 in separate Apptainer images. Each host-verdict runner then passed three canonical cases and four behavioral checks covering a correct return, a wrong return, an early exit and a timeout. The JavaScript host fixture compared `truncateNumber(123.456)` with `0.456`, making the intended input and tolerance check explicit.
+
+Generation archives are `qwen_humanevalpack_python_smoke3.zip` and `qwen_humanevalpack_java_js_smoke3.zip`. HPC verdicts are in `qwen-humanevalpack-python.f2conn/results.jsonl` and `qwen-humanevalpack-java-js.5vjN7L/results.jsonl`.
+
 ## Interpretation and reproducibility
 
 The HumanEval follow-up shows score separation for the scorable subset. Abstention is common, and the MBPP cutoff yielded few positive detections. Report coverage alongside AUROC and preserve each benchmark's functional denominator.
 
-HumanEval detection archive SHA-256 is `333ee25ea57c43783f277daf216aeaccebdd059ab42c37f3be12445b4b26579a`. The sandbox configuration, 164/164 canonical verification, pilot timeout retest and follow-up result path are recorded in the draft PR. Results cover supervised CodeTracer on OpenCoder and Green-Red on Qwen. Full GRPO and multilingual HumanEvalPack evaluations remain pending. [Validation and artifacts](https://github.com/Pritosh-coder/LLM_project/pull/41)
+HumanEval detection archive SHA-256 is `333ee25ea57c43783f277daf216aeaccebdd059ab42c37f3be12445b4b26579a`. The sandbox configuration, 164/164 canonical verification, pilot timeout retest and follow-up result path are recorded in the draft PR. Results cover supervised CodeTracer on OpenCoder and Green-Red on Qwen. A larger multilingual HumanEvalPack evaluation and full GRPO remain pending. [Validation and artifacts](https://github.com/Pritosh-coder/LLM_project/pull/41)
