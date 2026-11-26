@@ -24,8 +24,24 @@ For MBPP, the strict cutoff was z > 6.454972243679028, calibrated on 100 separat
 
 Ruff changed 82 of 94 control solutions and 81 of 94 CodeTracer solutions with exact extraction boundaries. Control detections stayed at one and CodeTracer detections went from two to one. All 47 changed solutions selected because they had passed the original functional tests passed after formatting (24 controls and 23 CodeTracer). This subset had zero detections before formatting, so retention among functionally correct detections is unestimated. [Ruff results and artifacts](https://github.com/Pritosh-coder/LLM_project/blob/c414ea09a54d63b404471c0d4065eedbe6a27097/docs/experiments/mbpp-test100-sft.md)
 
+## Qwen Green-Red follow-up
+
+Qwen2.5-Coder-1.5B-Instruct (revision `2e1fd397ee46e1388853d2af2c993145b0f1098a`) generated one completion per arm on HumanEval/53–92. Both arms used raw prompt prefixes, seed 42, temperature 0.8 and a 128-token cap. The Green-Red arm used a greenlist ratio of 0.5 and logit bias 2.
+
+| Outcome | Unwatermarked | Green-Red |
+|---|---:|---:|
+| Functional Pass@1 | 19/40 (47.5%) | 13/40 (32.5%) |
+| Syntax errors | 3/40 | 1/40 |
+| Mean detection z-score | −0.454 | +1.328 |
+
+The paired correctness difference was −15 percentage points for Green-Red. Both arms passed on 11 tasks. Eight passed only without watermarking and two passed only with Green-Red (two-sided exact McNemar p = 0.109). The HPC log reported no transport errors. Scoring used the same function-boundary extraction as the OpenCoder follow-up.
+
+The detector achieved AUROC 0.756 on all 80 saved completion token sequences. Green-Red scored higher on 32 pairs, tied on two and scored lower on six. This experiment used saved generation tokens. The OpenCoder CodeTracer experiment used extracted source text and reported AUROC for its scorable subset. The model, watermark method and detection protocol all differ.
+
+Artifacts are `qwen_humaneval_followup40.zip`, `qwen_humaneval_followup40_detection.zip` and the HPC verdicts in `qwen-humaneval-followup40.9lJixQ/results.jsonl`.
+
 ## Interpretation and reproducibility
 
 The HumanEval follow-up shows score separation for the scorable subset. Abstention is common, and the MBPP cutoff yielded few positive detections. Report coverage alongside AUROC and preserve each benchmark's functional denominator.
 
-HumanEval detection archive SHA-256 is `333ee25ea57c43783f277daf216aeaccebdd059ab42c37f3be12445b4b26579a`. The sandbox configuration, 164/164 canonical verification, pilot timeout retest and follow-up result path are recorded in the draft PR. Results cover supervised CodeTracer on OpenCoder. Full GRPO, Qwen and multilingual HumanEvalPack comparisons are outside the completed runs. [Validation and artifacts](https://github.com/Pritosh-coder/LLM_project/pull/41)
+HumanEval detection archive SHA-256 is `333ee25ea57c43783f277daf216aeaccebdd059ab42c37f3be12445b4b26579a`. The sandbox configuration, 164/164 canonical verification, pilot timeout retest and follow-up result path are recorded in the draft PR. Results cover supervised CodeTracer on OpenCoder and Green-Red on Qwen. Full GRPO and multilingual HumanEvalPack evaluations remain pending. [Validation and artifacts](https://github.com/Pritosh-coder/LLM_project/pull/41)
