@@ -57,8 +57,37 @@ All nine canonical reference cases passed runtime checks. Java and JavaScript us
 
 Generation archives are `qwen_humanevalpack_python_smoke3.zip` and `qwen_humanevalpack_java_js_smoke3.zip`. HPC verdicts are in `qwen-humanevalpack-python.f2conn/results.jsonl` and `qwen-humanevalpack-java-js.5vjN7L/results.jsonl`.
 
+## GRPO watermark-strength pilot
+
+A linear policy on OpenCoder's last hidden state sampled the logit bias at positions eligible under the entropy gate and frozen CodeTracer SFT switch. The first and second on-policy training batches used the same ten MBPP train tasks, with four and eight rollouts per task respectively. The rewards combined correctness-gated original detection and correctness-gated post-Ruff detection. Two clipped Adam steps were run per batch. Batch 2 started at the first checkpoint with fresh optimizer moments. Reward varied within 4/10 groups in batch 1 and 5/10 in batch 2.
+
+On ten MBPP validation tasks, the first checkpoint and initial policy both passed 5/10, with all five passing solutions retaining correctness after Ruff. On 40 matched MBPP test tasks excluded from the earlier 100-task evaluation, the second checkpoint and initial policy generated identical token sequences for every task.
+
+| Held-out metric | Initial | After update 2 |
+|---|---:|---:|
+| Original Pass@1 | 11/40 | 11/40 |
+| Ruff Pass@1 | 11/40 | 11/40 |
+| Original passes retained after Ruff | 11/11 | 11/11 |
+| Original Z-score coverage | 23/40 | 23/40 |
+| Ruff Z-score coverage | 22/40 | 22/40 |
+| Passing pairs with Z-scores before and after Ruff | 6/11 | 6/11 |
+| Mean paired Z-score change after Ruff | +0.075 | +0.075 |
+
+Three unresolved solution boundaries per arm count in the Pass@1 denominator. All 160 verdicts were matched to candidate source hashes. The two-batch pilot showed no effect on held-out generations at these settings. The paired watermark change describes formatting effects on the six passing pairs with both scores.
+
+### Held-out artifact hashes
+
+- Rollout ZIP SHA-256 `f6c7b4244ddba17b3d5675dce39e97da90c978a7d9bc37ddf9d63dfa5e66c41a`
+- HPC verdict JSONL SHA-256 `0e72e2f1ca377e2d70570934eb3ba4e4c38f420e26880237efa90525f245fbcb`
+
+### Fixed-bias and learning-rate sensitivity
+
+In a fresh 40-task MBPP test comparison, fixed bias 0, 1.5 and 3.0 achieved 13/40, 12/40 and 14/40 original Pass@1. Ruff retained every pass. The bias 3.0 arm gained three passes and lost two compared with bias 0. On the four scorable matched pairs that passed both original and Ruff tests in both arms, the mean post-Ruff Z-score gain was +0.785. [Fixed-bias results](grpo-mbpp-fixed-bias-test40.md)
+
+A training-only sweep repeated batch two with learning rates from `1e-5` to `3e-3`. It selected `3e-4` under preset KL and clipping limits. On a separate 40-task MBPP test cohort, the current checkpoint, larger update and fixed bias 3.0 all passed the same 23 tasks, before and after Ruff. The larger update changed one extracted solution, which failed in all arms, and had identical post-Ruff Z-scores to the current checkpoint across 11 scorable matched passing pairs. Fixed bias 3.0 increased mean post-Ruff Z-score by +0.440 across 10 scorable matched passing pairs. [Learning-rate results](grpo-mbpp-lr-test40.md)
+
 ## Interpretation and reproducibility
 
 The HumanEval follow-up shows score separation for the scorable subset. Abstention is common, and the MBPP cutoff yielded few positive detections. Report coverage alongside AUROC and preserve each benchmark's functional denominator.
 
-HumanEval detection archive SHA-256 is `333ee25ea57c43783f277daf216aeaccebdd059ab42c37f3be12445b4b26579a`. The sandbox configuration, 164/164 canonical verification, pilot timeout retest and follow-up result path are recorded in the draft PR. Results cover supervised CodeTracer on OpenCoder and Green-Red on Qwen. A larger multilingual HumanEvalPack evaluation and full GRPO remain pending. [Validation and artifacts](https://github.com/Pritosh-coder/LLM_project/pull/41)
+HumanEval detection archive SHA-256 is `333ee25ea57c43783f277daf216aeaccebdd059ab42c37f3be12445b4b26579a`. The sandbox configuration, 164/164 canonical verification, pilot timeout retest and follow-up result path are recorded in the draft PR. Results cover supervised CodeTracer on OpenCoder and Green-Red on Qwen. A larger multilingual HumanEvalPack evaluation and GRPO training beyond the two-batch pilot remain pending. [Validation and artifacts](https://github.com/Pritosh-coder/LLM_project/pull/41)
