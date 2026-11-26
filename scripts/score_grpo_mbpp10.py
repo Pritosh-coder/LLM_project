@@ -1,4 +1,4 @@
-"""HPC functional scoring for batch zero. Trusted tests come from the original MBPP manifest."""
+"""HPC functional scoring for either MBPP training batch."""
 
 import hashlib
 import json
@@ -24,10 +24,13 @@ def inputs(pilot, rollouts):
     with zipfile.ZipFile(rollouts) as bundle:
         manifest = bundle.read("manifest.json")
         spec = json.loads(manifest)
-        if (spec["tasks"], spec["split"], spec["group_size"]) != (TASK_IDS, "train", 4):
+        group_size = spec["group_size"]
+        if (spec["tasks"], spec["split"]) != (TASK_IDS, "train") or group_size not in (4, 8):
             raise ValueError("Unexpected rollout group configuration")
         rows = [json.loads(line) for line in bundle.read("cases.jsonl").splitlines()]
-    if [(r["task_id"], r["rollout"]) for r in rows] != [(t, k) for t in TASK_IDS for k in range(4)]:
+    if [(r["task_id"], r["rollout"]) for r in rows] != [
+        (t, k) for t in TASK_IDS for k in range(group_size)
+    ]:
         raise ValueError("Missing, reordered or repeated rollouts")
     return tests, rows, hashlib.sha256(manifest).hexdigest()
 
@@ -39,6 +42,7 @@ def main(pilot, rollouts, image, output):
     from code_watermarking.utils.humaneval_transport import CandidateTransportError
 
     tests, rows, run_id = inputs(pilot, rollouts)
+    group_size = len(rows) // len(tests)
     counts = Counter()
     with Path(output).open("x", encoding="utf-8") as f:
         for row in rows:
@@ -65,7 +69,7 @@ def main(pilot, rollouts, image, output):
                               source_sha256=digest, status=status, error=error)
                 print(json.dumps(result), file=f, flush=True)
                 counts[status] += 1
-            if k == 3:
+            if k == group_size - 1:
                 print(f"MBPP/{task} graded", flush=True)
     print("GRPO_MBPP_GRADES", sum(counts.values()), dict(counts), output)
 

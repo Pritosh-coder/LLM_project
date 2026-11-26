@@ -2,9 +2,9 @@
 
 IIT Delhi · Trustworthy LLMs (ELL8299/COL8383/COL873)
 
-We aim to reproduce CodeTracer and study whether LLMs can embed statistically detectable signatures into source code while preserving functional correctness and resisting routine code modifications. Experiments will measure the trade-offs between detectability, code quality, and robustness.
+We study whether LLMs can embed statistically detectable signatures into source code while preserving functional correctness after routine code modifications. Our experiments cover an OpenCoder CodeTracer SFT baseline, Qwen Green-Red watermarking and an MBPP GRPO pilot.
 
-[CodeTracer experiment report](docs/experiments/codetracer-experiment-report.md) covers the MBPP and HumanEval results and the Ruff robustness evaluation.
+The final 40-task MBPP comparison found identical correctness across the current GRPO checkpoint, larger GRPO update and fixed bias 3.0. All three passed the same 23 tasks before and after Ruff. [Experiment report](docs/experiments/codetracer-experiment-report.md) · [GRPO runbook](docs/experiments/grpo-mbpp-runbook.md)
 
 ## Team
 
@@ -17,9 +17,9 @@ Mentor (guidance and review, not a course member): Adarshpandey31
 
 ## Implementation status
 
-**Available:** YAML loading, Python seeding and static syntax validation, entropy, Z-score, AUROC, scalar reward aggregation, and lightweight tests.
+**Available:** Green-Red and entropy-gated generation, statistical detection and metrics, pinned HumanEval export, robustness transformations and isolated Apptainer grading. The MBPP pilot scripts cover matched generation, correctness-gated rewards, clipped policy updates and held-out analysis.
 
-**Planned:** Dataset ingestion, model loading, Green-Red and entropy-gated generation, upstream CodeTracer reproduction, learned policy and GRPO training, standalone detection, robustness transformations, sandbox-backed functional evaluation, and end-to-end experiments. Planned commands parse their arguments and configuration, then return an explicit TODO status.
+**Research status:** The CodeTracer SFT reproduction, Qwen comparisons and two-batch MBPP GRPO pilot have reported outcomes. HumanEvalPack results cover a three-task smoke pilot in each of Python, Java and JavaScript. Larger multilingual evaluation, training beyond the pilot and additional final-policy robustness ablations remain future work.
 
 **Start here:** [team guide](docs/team_guide.md) for lanes and workflow, [project plan](docs/project_plan.md) for research questions and milestones, [pipeline flow](docs/pipeline.md) for how data moves between stages, and [metrics](docs/metrics.md) for exact metric definitions and report tables.
 
@@ -27,7 +27,7 @@ Mentor (guidance and review, not a course member): Adarshpandey31
 
 - `src/code_watermarking/` contains research interfaces and starter utilities.
 - `configs/` contains model and experiment templates.
-- `scripts/` contains setup and future command entry points.
+- `scripts/` contains setup, generation, grading and pilot analysis commands.
 - `data/`, `checkpoints/`, and `results/` hold local artifacts.
 - `experiments/`, `notebooks/`, `docs/`, and `tests/` hold experiment organization, analysis templates, protocols, and smoke tests.
 
@@ -50,13 +50,13 @@ Use `.env.example` as a reference for process environment variables. Set `HF_TOK
 
 ## Dataset preparation
 
-Configure immutable revisions and verify task IDs and split counts before running future ingestion. The planned training split is full MBPP train (374 tasks). Evaluation uses HumanEval test (164), full MBPP test (500), and HumanEvalPack Python, Java, and JavaScript. See [data preparation](data/README.md).
+Use pinned revisions and verify task IDs and split counts. The GRPO pilot draws its cohorts from the full MBPP train (374 tasks) and test (500 tasks) splits. Benchmark evaluation also includes HumanEval test (164 tasks) and HumanEvalPack Python, Java and JavaScript. See [data preparation](data/README.md).
 
 ## Research workflow
 
 1. **Baseline reproduction.** Pin the upstream commit, dataset revisions, model and tokenizer before comparing unwatermarked generation, Green-Red, SWEET, and CodeTracer. See [the reproduction protocol](docs/baseline_reproduction.md). Planned entry point: `python scripts/run_baseline.py --config configs/baseline.yaml`.
-2. **Policy training.** After baseline parity and execution isolation are verified, configure the GRPO rollout and reward weights. Planned entry point: `python scripts/train_policy.py --config configs/training.yaml`. Store approved checkpoints in a private Hugging Face repository and record the immutable revision.
-3. **Evaluation.** Pair sources by task and seed. Measure functional correctness and detection, then measure changes after each transformation. Planned entry points include `scripts/evaluate_functionality.py`, `scripts/detect_watermark.py`, `scripts/evaluate_robustness.py`, and `scripts/run_ablations.py`. Execution-backed evaluation stays disabled until a vetted sandbox is connected.
+2. **Policy training.** Follow the [MBPP GRPO runbook](docs/experiments/grpo-mbpp-runbook.md) to generate on-policy batches, grade candidates on HPC and update the pilot policy on CPU. Use private Hugging Face storage for approved checkpoints and record the immutable revision.
+3. **Evaluation.** Pair sources by task and seed, then measure correctness and detection before and after each transformation. The runbook lists the matched experiment commands and the Apptainer-backed functional grading workflow.
 
 Record config snapshots, dataset and model revisions, seeds, hardware, dependency versions, and outcome definitions with each run. See [reproducibility](docs/reproducibility.md).
 

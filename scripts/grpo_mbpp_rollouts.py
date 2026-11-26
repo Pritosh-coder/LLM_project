@@ -1,5 +1,6 @@
-"""Kaggle cell for batch zero of the MBPP watermark-strength policy pilot (issue #38)."""
+"""Generate either on-policy training batch of the MBPP watermark-strength pilot."""
 
+import argparse
 import ast
 import hashlib
 import io
@@ -147,7 +148,7 @@ def detect_text(text, tok, head, device):
             "scored_tokens": scored, "z_score": (2 * green - scored) / math.sqrt(scored) if scored >= 20 else None}
 
 
-def sample(prompt, lm, tok, head, policy, device, seed):
+def sample(prompt, lm, tok, head, policy, device, seed, *, fixed_delta=None):
     import torch
     ctx = tok(prompt, return_tensors="pt", add_special_tokens=False)["input_ids"].to(device)
     prompt_ids = ctx[0].tolist()
@@ -179,7 +180,7 @@ def sample(prompt, lm, tok, head, policy, device, seed):
                 if green_logits.numel() != logits.shape[-1]:
                     raise ValueError("Tokenizer, CodeTracer and LM vocabularies must match")
                 green = torch.sort(green_logits, descending=True).indices[:green_logits.numel() // 2]
-                logits[0, green] += delta
+                logits[0, green] += delta if fixed_delta is None else fixed_delta
                 decisions.append(dict(position=pos, entropy=entropy, latent=u.item(),
                                       mean=mean.item(), old_logp=old.item(), delta=delta.item()))
                 hidden.append(h.cpu().numpy())
@@ -193,8 +194,9 @@ def sample(prompt, lm, tok, head, policy, device, seed):
     return prompt_ids, ids, decisions, features
 
 
-def verify(row, hidden, run_id, task, k, width):
-    if (row["run_id"], row["task_id"], row["rollout"], row["seed"]) != (run_id, task, k, task * 100 + k):
+def verify(row, hidden, run_id, task, k, width, *, seed_offset=0):
+    if (row["run_id"], row["task_id"], row["rollout"], row["seed"]) != (
+            run_id, task, k, seed_offset + task * 100 + k):
         raise ValueError("Rollout identity mismatch")
     actions = row["decisions"]
     if hidden.dtype != np.float16 or hidden.shape != (len(actions), width) or not np.isfinite(hidden).all():
@@ -206,8 +208,10 @@ def verify(row, hidden, run_id, task, k, width):
         raise ValueError("Invalid policy decision indices")
     for a in actions:
         u = a["latent"]
-        expected = -0.5 * (u * u + math.log(2 * math.pi))
-        if (a["mean"] != 0 or not math.isclose(a["old_logp"], expected, abs_tol=2e-5)
+        mean = a["mean"]
+        expected = -0.5 * ((u - mean) ** 2 + math.log(2 * math.pi))
+        if (not math.isfinite(mean) or (seed_offset == 0 and mean != 0)
+                or not math.isclose(a["old_logp"], expected, abs_tol=2e-5)
                 or not math.isclose(a["delta"], DELTA_MAX / (1 + math.exp(-u)), abs_tol=1e-6)
                 or not a["entropy"] > ENTROPY_THRESHOLD):
             raise ValueError("Invalid behavior-policy trace")
@@ -225,7 +229,7 @@ def read_record(file):
         return json.loads(data["record"].item()), data["hidden"]
 
 
-def run():
+def run(prior=None):
     import torch
     import transformers
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -242,9 +246,16 @@ def run():
                                               use_safetensors=True, dtype=torch.float16).to(device).eval()
     width = lm.config.hidden_size
     policy = torch.nn.Linear(width, 1, device=device, dtype=torch.float32).eval()
+    group_size, seed_offset = (GROUP_SIZE, 0) if prior is None else (8, 500000)
     with torch.no_grad():
-        policy.weight.zero_()
-        policy.bias.zero_()
+        if prior is None:
+            policy.weight.zero_()
+            policy.bias.zero_()
+        else:
+            if len(prior["weight"]) != width:
+                raise ValueError("Behavior checkpoint hidden width mismatch")
+            policy.weight.copy_(torch.tensor([prior["weight"]], device=device, dtype=torch.float32))
+            policy.bias.fill_(prior["bias"])
     spec = dict(version=1, model=MODEL, revision=REVISION, checkpoint=WEIGHTS, upstream=UPSTREAM,
                 dataset_revision=DATA_REV, split="train", prompt_sha256=PROMPT_HASH, tasks=list(ENTRIES),
                 group_size=GROUP_SIZE, behavior="zero linear mean, unit normal latent, sigmoid * delta_max",
@@ -253,19 +264,25 @@ def run():
                 seed_rule="100 * task_id + rollout; independent action seed offset 1000000",
                 ruff=ruff, torch=str(torch.__version__), transformers=transformers.__version__,
                 gpu=torch.cuda.get_device_name(device))
+    if prior is not None:
+        spec.update(group_size=group_size, prior_run_id=prior["run_id"],
+                    policy_sha256=sha(json.dumps(prior, sort_keys=True).encode()),
+                    behavior="updated linear mean, unit normal latent, sigmoid * delta_max",
+                    seed_rule="500000 + 100 * task_id + rollout; independent action seed offset 1000000")
     manifest = json.dumps(spec, sort_keys=True, indent=2).encode()
     run_id = sha(manifest)
-    out = Path("/kaggle/working") / f"grpo_mbpp10_{run_id[:16]}"
+    stem = "grpo_mbpp10" if prior is None else "grpo_mbpp_batch2"
+    out = Path("/kaggle/working") / f"{stem}_{run_id[:16]}"
     out.mkdir(exist_ok=True)
     files, cases, decisions = [], [], 0
     with torch.inference_mode():
         for task, entry in ENTRIES.items():
-            for k in range(GROUP_SIZE):
+            for k in range(group_size):
                 path = out / f"{task}_{k}.npz"
                 if path.exists():
                     row, h = read_record(path)
                 else:
-                    seed = task * 100 + k
+                    seed = seed_offset + task * 100 + k
                     pids, ids, acts, h = sample(prompts[task], lm, tok, head, policy, device, seed)
                     text = tok.decode(ids, skip_special_tokens=True, clean_up_tokenization_spaces=False)
                     original = solution_prefix(text, entry)
@@ -283,16 +300,16 @@ def run():
                                token_ids=ids, completion=text, original=original, ruff=formatted,
                                original_detection=before, ruff_detection=after, format_error=format_error, decisions=acts,
                                hidden_sha256=sha(h.tobytes()))
-                    verify(row, h, run_id, task, k, width)
+                    verify(row, h, run_id, task, k, width, seed_offset=seed_offset)
                     save_record(path, row, h)
-                verify(row, h, run_id, task, k, width)
+                verify(row, h, run_id, task, k, width, seed_offset=seed_offset)
                 files.append(path)
                 cases.append({key: row[key] for key in ("task_id", "rollout", "original", "ruff")})
                 decisions += len(row["decisions"])
-            print(f"MBPP/{task}  {len(files)}/40 rollouts saved", flush=True)
+            print(f"MBPP/{task}  {len(files)}/{len(ENTRIES) * group_size} rollouts saved", flush=True)
     if decisions == 0:
         raise RuntimeError("No eligible watermark decisions in this batch")
-    archive = out / "grpo_mbpp10_rollouts.zip"
+    archive = out / f"{stem}_rollouts.zip"
     tmp = archive.with_suffix(".partial")
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as z:
         z.writestr("manifest.json", manifest)
@@ -300,15 +317,15 @@ def run():
         for p in files:
             z.write(p, p.name)
     with zipfile.ZipFile(tmp) as z:
-        if z.testzip() is not None or len(z.namelist()) != 42:
+        if z.testzip() is not None or len(z.namelist()) != len(ENTRIES) * group_size + 2:
             raise ValueError("Incomplete export")
     os.replace(tmp, archive)
-    print(f"GRPO_MBPP_ROLLOUTS_READY 40/40 | actions={decisions}\n{archive}")
+    print(f"GRPO_MBPP_ROLLOUTS_READY {len(files)}/{len(ENTRIES) * group_size} | actions={decisions}\n{archive}")
     return archive
 
 
 if __name__ == "__main__":
-    archive = run()
-    from IPython.display import FileLink, display
-    os.chdir("/kaggle/working")
-    display(FileLink(str(archive.relative_to(Path.cwd()))))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--policy", type=Path, help="First update checkpoint for batch two")
+    args = parser.parse_args()
+    run(json.loads(args.policy.read_text(encoding="utf-8")) if args.policy else None)
