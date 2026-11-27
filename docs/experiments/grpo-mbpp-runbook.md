@@ -6,7 +6,7 @@ The [experiment report](codetracer-experiment-report.md) distinguishes the two-b
 
 - Use a Kaggle GPU notebook with Internet access and a checkout or private dataset containing the repository source. Run commands from that checkout.
 - Install `ruff==0.11.13` in the Python environment used to launch the scripts. The recorded final Kaggle environment used PyTorch 2.11.0+cu130 and Transformers 5.20.2 on Tesla T4. Keep the Kaggle runtime when reproducing those runs.
-- Attach the private `codetracer_sft60_checkpoint.zip` dataset. The loader also accepts the extracted pair `sft60_training_report.json` and `pytorch_model.bin`. It verifies checkpoint and upstream model source hashes. See the [SFT60 artifact record](../../checkpoints/README.md#codetracer-sft60-checkpoint) for checksums and provenance. Base model and MBPP revisions are pinned in the rollout script.
+- Download the [public SFT60 checkpoint ZIP](https://huggingface.co/Pritosh1/codetracer-checkpoints/resolve/ee67f5b17e9bec380501455ef18d01188e384e2d/codetracer_sft60_checkpoint.zip?download=true) and attach it as a Kaggle input. The loader also accepts the extracted pair `sft60_training_report.json` and `pytorch_model.bin`. It verifies checkpoint and upstream model source hashes. See the [SFT60 artifact record](../../checkpoints/README.md#codetracer-sft60-checkpoint) for checksums and provenance. Base model and MBPP revisions are pinned in the rollout script.
 - For training grading, supply the project's original `mbpp_reward_generation_20.zip`. The scorer checks the trusted manifest SHA-256 and accepts its literal equality tests for the ten training tasks.
 - Use an IIT Delhi PBS compute allocation and the approved Apptainer Python 3.11 SIF. Add the checked-out repository's `src` directory to `PYTHONPATH`. Keep assertions enabled and use the project grader for functional verdicts.
 
@@ -40,7 +40,7 @@ python scripts/sweep_grpo_batch2_lr.py grpo_mbpp_batch2_rollouts.zip batch2_grad
 
 ## Held-out evaluation
 
-The [cohort configuration](../../configs/grpo_mbpp_cohorts.json) records the exact task IDs, seed offsets and arms from each 40-task MBPP test comparison. Keep policy JSON files private. Run the following stages on Kaggle.
+The [cohort configuration](../../configs/grpo_mbpp_cohorts.json) records the exact task IDs, seed offsets and arms from each 40-task MBPP test comparison. The final policy JSON files are available from the [public checkpoint record](../../checkpoints/README.md#public-hugging-face-downloads). Run the following stages on Kaggle.
 
 ```sh
 python scripts/grpo_mbpp_compare.py policy --config configs/grpo_mbpp_cohorts.json \

@@ -4,7 +4,7 @@ IIT Delhi · Trustworthy LLMs (ELL8299/COL8383/COL873)
 
 We study whether LLMs can embed statistically detectable signatures into source code while preserving functional correctness after routine code modifications. Our experiments cover an OpenCoder CodeTracer SFT baseline, Qwen Green-Red watermarking and an MBPP GRPO pilot.
 
-The final 40-task MBPP comparison found identical correctness across the current GRPO checkpoint, larger GRPO update and fixed bias 3.0. All three passed the same 23 tasks before and after Ruff. [Experiment report](docs/experiments/codetracer-experiment-report.md) · [GRPO runbook](docs/experiments/grpo-mbpp-runbook.md)
+The final 40-task MBPP comparison found identical correctness across the current GRPO checkpoint, larger GRPO update and fixed bias 3.0. All three passed the same 23 tasks before and after Ruff. [Experiment report](docs/experiments/codetracer-experiment-report.md) · [GRPO runbook](docs/experiments/grpo-mbpp-runbook.md) · [Public checkpoint downloads](checkpoints/README.md#public-hugging-face-downloads)
 
 ## Team
 
@@ -55,7 +55,7 @@ Use pinned revisions and verify task IDs and split counts. The GRPO pilot draws 
 ## Research workflow
 
 1. **Baseline reproduction.** Pin the upstream commit, dataset revisions, model and tokenizer before comparing unwatermarked generation, Green-Red, SWEET, and CodeTracer. See [the reproduction protocol](docs/baseline_reproduction.md). Planned entry point: `python scripts/run_baseline.py --config configs/baseline.yaml`.
-2. **Policy training.** Follow the [MBPP GRPO runbook](docs/experiments/grpo-mbpp-runbook.md) to generate on-policy batches, grade candidates on HPC and update the pilot policy on CPU. Use private Hugging Face storage for approved checkpoints and record the immutable revision.
+2. **Policy training.** Follow the [MBPP GRPO runbook](docs/experiments/grpo-mbpp-runbook.md) to generate on-policy batches, grade candidates on HPC and update the pilot policy on CPU. The released SFT60 and GRPO checkpoints are pinned in the [checkpoint record](checkpoints/README.md). Record the immutable revision for new releases.
 3. **Evaluation.** Pair sources by task and seed, then measure correctness and detection before and after each transformation. The runbook lists the matched experiment commands and the Apptainer-backed functional grading workflow.
 
 Record config snapshots, dataset and model revisions, seeds, hardware, dependency versions, and outcome definitions with each run. See [reproducibility](docs/reproducibility.md).
