@@ -6,7 +6,7 @@ The [experiment report](codetracer-experiment-report.md) distinguishes the two-b
 
 - Use a Kaggle GPU notebook with Internet access and a checkout or private dataset containing the repository source. Run commands from that checkout.
 - Install `ruff==0.11.13` in the Python environment used to launch the scripts. The recorded final Kaggle environment used PyTorch 2.11.0+cu130 and Transformers 5.20.2 on Tesla T4. Keep the Kaggle runtime when reproducing those runs.
-- Attach the private `codetracer_sft60_checkpoint.zip` dataset. The loader also accepts the extracted pair `sft60_training_report.json` and `pytorch_model.bin`. It verifies checkpoint and upstream model source hashes. Base model and MBPP revisions are pinned in the rollout script.
+- Attach the private `codetracer_sft60_checkpoint.zip` dataset. The loader also accepts the extracted pair `sft60_training_report.json` and `pytorch_model.bin`. It verifies checkpoint and upstream model source hashes. See the [SFT60 artifact record](../../checkpoints/README.md#codetracer-sft60-checkpoint) for checksums and provenance. Base model and MBPP revisions are pinned in the rollout script.
 - For training grading, supply the project's original `mbpp_reward_generation_20.zip`. The scorer checks the trusted manifest SHA-256 and accepts its literal equality tests for the ten training tasks.
 - Use an IIT Delhi PBS compute allocation and the approved Apptainer Python 3.11 SIF. Add the checked-out repository's `src` directory to `PYTHONPATH`. Keep assertions enabled and use the project grader for functional verdicts.
 
