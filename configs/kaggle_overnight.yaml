@@ -1,0 +1,46 @@
+seed: 42
+precision: auto
+# Explicit permission for the pinned OpenCoder tokenizer implementation. Review source before launch.
+allow_pinned_tokenizer_code: true
+grader_backend: auto
+grader_image: null
+sft:
+  train_samples: 374
+  validation_samples: 60
+  epochs: 5
+  patience: 2
+  lr: 0.0002
+  max_length: 2048
+  batch_size: 64
+  accumulation: 2
+  warmup_steps: 1000
+  max_minutes: 180
+grpo:
+  train_samples: 150
+  group_size: 8
+  rounds: 3
+  tasks_per_batch: 10
+  lr: 0.0003
+  clip: 0.2
+  kl: 0.01
+  updates: 2
+  grad_clip: 1.0
+  max_tokens: 256
+  entropy_threshold: 0.05
+  blocked_export_tasks: 5
+  selection_interval: 5
+  selection_tasks: 5
+reward:
+  alpha: 0.25
+  beta: 0.5
+  worst_weight: 0.3
+  mode: full
+attacks: [ruff, black, comment_removal, variable_renaming]
+evaluation:
+  initial_validation_tasks: 10
+  comparison_tasks: 10
+  test_tasks: 40
+  reserve_minutes: 45
+  llm_refactoring_tasks: 0
+  humaneval_tasks: 0
+  humanevalpack_tasks: 0

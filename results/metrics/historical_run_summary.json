@@ -1,0 +1,42 @@
+{
+  "ablations": {
+    "reason": "Run separate reward-mode configurations",
+    "status": "deferred"
+  },
+  "calibration": {
+    "status": "completed",
+    "warning": "30 independent controls; 1% FPR underpowered"
+  },
+  "fixed_bias_comparison": {
+    "status": "completed",
+    "tasks": 10
+  },
+  "functional_grading": {
+    "backend": "wasi",
+    "reason": "WASI canonical, isolation and negative-behavior probes passed; experimental, not an independent security audit",
+    "status": "ready"
+  },
+  "grpo": {
+    "batches": 38,
+    "status": "completed"
+  },
+  "llm_refactoring": {
+    "reason": "Disabled by default; enable evaluation.llm_refactoring_tasks",
+    "status": "deferred"
+  },
+  "mbpp_benchmark": {
+    "status": "partial",
+    "tasks": 40
+  },
+  "multilingual": {
+    "reason": "No integrated isolated Java/JS backend",
+    "status": "deferred"
+  },
+  "sft": {
+    "status": "completed"
+  },
+  "sft_baseline": {
+    "status": "completed",
+    "tasks": 10
+  }
+}

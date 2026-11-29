@@ -1,0 +1,11 @@
+modes:
+  strength_only: full
+  dense_detection: continuous
+  coverage_aware: coverage
+  correctness_only: correctness
+  detectability_only: detect_only
+  ruff_only: ruff
+  average_multi_attack: average
+  average_worst: full
+  hard_worst: hard_min
+  soft_worst: soft_min

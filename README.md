@@ -1,10 +1,8 @@
-# Who Wrote This Code? Pushing the Limits of Code Watermarking
+# Who Wrote This Code? Robustness-Aware Adaptive Code Watermarking
 
 IIT Delhi · Trustworthy LLMs (ELL8299/COL8383/COL873)
 
-We study whether LLMs can embed statistically detectable signatures into source code while preserving functional correctness after routine code modifications. Our experiments cover an OpenCoder CodeTracer SFT baseline, Qwen Green-Red watermarking and an MBPP GRPO pilot.
-
-The final 40-task MBPP comparison found identical correctness across the current GRPO checkpoint, larger GRPO update and fixed bias 3.0. All three passed the same 23 tasks before and after Ruff. [Experiment report](docs/experiments/codetracer-experiment-report.md) · [GRPO runbook](docs/experiments/grpo-mbpp-runbook.md) · [Public checkpoint downloads](checkpoints/README.md#public-hugging-face-downloads)
+This project studies whether a language model can leave a detectable, keyed signature in generated code while preserving functional correctness after routine edits. It includes Green-Red, entropy-gated SWEET, and CodeTracer baselines; CodeTracer SFT and GRPO reproductions; and an experimental adaptive SWEET strength policy trained with multi-objective GRPO. The frozen generator is OpenCoder-1.5B-Instruct. Generated Python is graded through isolated WASI workers with trusted host verdicts.
 
 ## Team
 
@@ -15,56 +13,58 @@ The final 40-task MBPP comparison found identical correctness across the current
 
 Mentor (guidance and review, not a course member): Adarshpandey31
 
-## Implementation status
+## Methods and current evidence
 
-**Available:** Green-Red and entropy-gated generation, statistical detection and metrics, pinned HumanEval export, robustness transformations and isolated Apptainer grading. The MBPP pilot scripts cover matched generation, correctness-gated rewards, clipped policy updates and held-out analysis.
-
-**Research status:** The CodeTracer SFT reproduction, Qwen comparisons and two-batch MBPP GRPO pilot have reported outcomes. HumanEvalPack results cover a three-task smoke pilot in each of Python, Java and JavaScript. Larger multilingual evaluation, training beyond the pilot and additional final-policy robustness ablations remain future work.
-
-**Start here:** [team guide](docs/team_guide.md) for lanes and workflow, [project plan](docs/project_plan.md) for research questions and milestones, [pipeline flow](docs/pipeline.md) for how data moves between stages, and [metrics](docs/metrics.md) for exact metric definitions and report tables.
+- **Historical baselines:** unwatermarked generation, keyed Green-Red, fixed-strength SWEET, and the CodeTracer SFT head. The original CodeTracer GRPO run completed 76 optimizer updates. Its historical “best” checkpoint was selected at cursor 1 because a five-task validation reward tied at every comparison; the latest checkpoint is preserved separately. The [historical report](docs/experiments/codetracer-experiment-report.md) and [runbook](docs/experiments/grpo-mbpp-runbook.md) retain the original protocol.
+- **Historical held-out comparison:** the 40-task MBPP test comparison found identical correctness for the current GRPO checkpoint, larger GRPO update, and fixed bias 3.0: all passed the same 23 tasks before and after Ruff. The released historical checkpoints and their checksums remain in the [public checkpoint record](checkpoints/README.md#public-hugging-face-downloads).
+- **CodeTracer diagnosis:** the Phase 2 chat protocol removed 256-token truncation in a small development cohort. The CodeTracer green set contains half the vocabulary, but the frozen model assigns that set substantially more than half of its probability mass on many contexts. Relaxing coverage thresholds did not produce useful discrimination in the measured cohort. The reproduction also differs from the pinned upstream wrapper in green-set selection. These observations do not establish a flaw in the original CodeTracer paper.
+- **Adjusted evidence:** for an eligible source token, let `I_t` indicate keyed green-set membership and `q_t` be the frozen unwatermarked model probability mass on that same set. The experimental score is `sum(I_t - q_t) / sqrt(sum(q_t(1-q_t)) + epsilon)`. Detection retokenizes extracted source and uses only information available at attribution time. This score requires empirical calibration; it is not assumed to have a standard-normal null distribution.
+- **Adaptive SWEET:** a lightweight policy chooses bounded watermark strength from the frozen hidden state, entropy, original green mass, and generation position. Keyed green sets and entropy gating stay fixed. Sampled-action log probabilities, clipped GRPO ratios, and reference KL are recorded. The proposed correctness-gated reward combines bounded adjusted detection evidence with the mean and worst-case evidence after Ruff, Black, comment removal, and variable renaming. Functional and grading-infrastructure failures are separated.
+- **Completed feasibility:** 540 programs from 30 distinct non-test development tasks and two matched seeds passed the four predefined feasibility checks. Twenty-nine of 30 groups had watermark-informative reward variation. Fixed SWEET bias 2 achieved adjusted AUROC about 0.859 and functional correctness about 43.3% on that exploratory cohort; initial adaptive SWEET achieved about 0.821 and 41.7%. These results do **not** show trained adaptive SWEET outperforming fixed SWEET. See [research progress](RESEARCH_PROGRESS.md) and the lightweight summaries under `results/metrics/`.
+- **Pending:** the final adaptive SWEET pilot, main GRPO run, matched ablations, independent calibration, and held-out benchmark are prepared but have not been verified on Kaggle. No verified 1% false-positive-rate claim is made from the earlier 30 controls. HumanEvalPack multilingual functional grading remains incomplete.
 
 ## Repository layout
 
-- `src/code_watermarking/` contains research interfaces and starter utilities.
-- `configs/` contains model and experiment templates.
-- `scripts/` contains setup, generation, grading and pilot analysis commands.
-- `data/`, `checkpoints/`, and `results/` hold local artifacts.
-- `experiments/`, `notebooks/`, `docs/`, and `tests/` hold experiment organization, analysis templates, protocols, and smoke tests.
+| Path | Purpose |
+| --- | --- |
+| `src/code_watermarking/` | Baselines, CodeTracer reproduction, WASI grader, adjusted detector, adaptive SWEET, and final controller |
+| `scripts/`, `configs/` | Phase 2/3 launchers, eight-hour final launcher, configuration, audit, and packaging tools |
+| `tests/` | Lightweight CPU tests, synthetic tensors, and mocked pipeline smoke tests |
+| `data/`, `checkpoints/` | Readmes and small fixtures; large datasets and trained states are external |
+| `results/metrics/`, `docs/` | Verified lightweight summaries, experiment reports, protocols, and references |
+| `experiments/`, `notebooks/`, `third_party/` | Historical experiment assets and upstream notices |
 
-## Installation and environment
+## Setup and local checks
 
-Use Python 3.10 or 3.11 in a virtual environment.
+Use Python 3.10 or 3.11. Install the PyTorch build appropriate for the host, then install the project and lightweight test dependencies:
 
 ```sh
 python -m venv .venv
-# Linux/macOS: source .venv/bin/activate
-# PowerShell: .venv\Scripts\Activate.ps1
+# Activate .venv using your shell, then:
 python -m pip install -r requirements.txt
-python -m pytest
-ruff check .
+python -m pytest -q
+python -m compileall -q scripts src tests
 ```
 
-Install optional model tooling when needed with `python -m pip install -e ".[research]"`. The declared ranges target Transformers 4.x, Datasets 3.x, and PyTorch 2.x. Resolve the PyTorch build for the experiment host and record the resolved environment.
+For Kaggle inference and WASI grading, install `requirements-kaggle.txt` in the notebook environment. The repository uses a `src` layout; set `PYTHONPATH` to `<repository>/src:<repository>/scripts` when launching scripts directly. The isolated grader requires `WM_GRADER_BACKEND=wasi` and the corrected five-billion fuel limit. Its filesystem, network, memory, and wall-time restrictions must remain active.
 
-Use `.env.example` as a reference for process environment variables. Set `HF_TOKEN` only when authenticated Hugging Face access is needed. Set `HF_HOME` to an optional local cache and `CODE_WATERMARK_KEY` to a separately stored experiment secret. An empty or copied `.env` file is not loaded automatically.
+## Kaggle final experiment
 
-## Dataset preparation
+The current [eight-hour runbook](FINAL_EXPERIMENTS_README.md) contains three copy-paste notebook cells. Use a Tesla T4 × 2 accelerator, the complete source ZIP, the original checkpoint output (or its archive), and the verified Phase 3 feasibility output. The final launcher is:
 
-Use pinned revisions and verify task IDs and split counts. The GRPO pilot draws its cohorts from the full MBPP train (374 tasks) and test (500 tasks) splits. Benchmark evaluation also includes HumanEval test (164 tasks) and HumanEvalPack Python, Java and JavaScript. See [data preparation](data/README.md).
+```sh
+python scripts/run_final_experiments.py --config configs/final_8h.yaml \
+  --archive "$CHECKPOINT_SOURCE" --feasibility-dir "$PHASE3_RESULTS" \
+  --hours 7.5 --output /kaggle/working/final_experiments --resume
+```
 
-## Research workflow
+The internal limit is 7.5 hours with a 30-minute hard safety margin. Persistent spawned workers normally hold one frozen OpenCoder replica per GPU and distribute GRPO candidates and matched benchmark tasks. The central CPU optimizer synchronizes a hashed policy snapshot before later rollouts. A pilot probe compares one versus two GPUs and falls back to one if startup fails or measured speedup is inadequate. The scheduler protects final evaluation and export time, reduces training work when necessary, and marks partial stages honestly. Independent calibration runs only with disjoint non-test calibration and false-positive validation manifests.
 
-1. **Baseline reproduction.** Pin the upstream commit, dataset revisions, model and tokenizer before comparing unwatermarked generation, Green-Red, SWEET, and CodeTracer. See [the reproduction protocol](docs/baseline_reproduction.md). Planned entry point: `python scripts/run_baseline.py --config configs/baseline.yaml`.
-2. **Policy training.** Follow the [MBPP GRPO runbook](docs/experiments/grpo-mbpp-runbook.md) to generate on-policy batches, grade candidates on HPC and update the pilot policy on CPU. The released SFT60 and GRPO checkpoints are pinned in the [checkpoint record](checkpoints/README.md). Record the immutable revision for new releases.
-3. **Evaluation.** Pair sources by task and seed, then measure correctness and detection before and after each transformation. The runbook lists the matched experiment commands and the Apptainer-backed functional grading workflow.
-
-Record config snapshots, dataset and model revisions, seeds, hardware, dependency versions, and outcome definitions with each run. See [reproducibility](docs/reproducibility.md).
+The original 2.641 GB checkpoint archive, frozen model weights, large rollouts, and final outputs are deliberately excluded from Git. Read [checkpoints/README.md](checkpoints/README.md) and [data/README.md](data/README.md) for restoration and provenance. Keep immutable model/tokenizer revisions, dataset splits, seeds, watermark key identifier, grader version, configuration hash, and artifact hashes with each experiment. See [reproducibility](docs/reproducibility.md), [Phase 2](PHASE2_README.md), [Phase 3](PHASE3_README.md), and [research progress](RESEARCH_PROGRESS.md).
 
 ## Collaboration
 
-Branch from current `main` with `git switch main`, `git pull --ff-only`, then `git switch -c feature/<topic>`. Suggested branches are `feature/baseline-reproduction`, `feature/watermark-training`, `feature/robustness-evaluation`, and `feature/proposed-method`. Create a branch when you begin work.
-
-Push your branch with `git push -u origin HEAD` and open a pull request targeting `main`. Describe the change, validation, and experiment impact. Request review, address feedback, and wait for CI. To resolve conflicts, run `git fetch origin` and `git merge origin/main` from the feature branch, resolve conflicts, rerun checks, and push. The maintainer can squash merge reviewed changes.
+Start from current `main` and work on a feature branch. Push the branch, open a pull request against `main`, and request review before merging. The [team guide](docs/team_guide.md), [project plan](docs/project_plan.md), [pipeline flow](docs/pipeline.md), and [metrics](docs/metrics.md) retain the shared workflow and definitions.
 
 ## References and acknowledgments
 
