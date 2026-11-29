@@ -132,14 +132,14 @@ def main() -> None:
         arms += [
             (f"SWEET (δ=2, τ={t})", f"sweet_d2_t{t}", [f"sweet{t}", "ewd"]),
             (f"SWEET (δ=3, τ={t})", f"sweet_d3_t{t}", [f"sweet{t}", "ewd"]),
-            ("Ablation: SWEET + unigram (δ=2)", f"sweet_d2_t{t}_uni",
-             [f"uni-all-t{t}", "uni-all-ewd"]),
+            ("Variant: SWEET + unigram (δ=2)", f"sweet_d2_t{t}_uni",
+             ["uni-all-ewd", f"uni-all-t{t}"]),
+            ("Variant: SWEET + unigram (δ=3)", f"sweet_d3_t{t}_uni",
+             ["uni-all-ewd", f"uni-all-t{t}"]),
             ("Ablation: SWEET + invariant mask (δ=2)", f"sweet_d2_t{t}_minvariant",
-             [f"ctx-invariant-t{t}", "ctx-invariant-ewd"]),
-            ("Ours: unigram + invariant (δ=2)", f"sweet_d2_t{t}_uni_minvariant",
-             [f"uni-invariant-t{t}", "uni-invariant-ewd"]),
-            ("Ours: unigram + invariant (δ=3)", f"sweet_d3_t{t}_uni_minvariant",
-             [f"uni-invariant-t{t}", "uni-invariant-ewd"]),
+             ["ctx-invariant-ewd", f"ctx-invariant-t{t}"]),
+            ("Ablation: SWEET + unigram + invariant mask (δ=2)", f"sweet_d2_t{t}_uni_minvariant",
+             ["uni-invariant-ewd", f"uni-invariant-t{t}"]),
         ]
     for source in sources:
         if source.startswith("green_red_d") and source != "green_red_d2":
@@ -192,6 +192,22 @@ def main() -> None:
                 })
         rows.append(row)
     summary["main_table"] = rows
+
+    # Design check on VALIDATION only: would the same variant be chosen without test data?
+    design = []
+    for label, source, families in arms:
+        if not all(t in table[(source, "identity")] for t in validation):
+            continue
+        for family in families:
+            detector = f"{family}@{best_m(source, family)}"
+            row = {"arm": label, "detector": detector,
+                   "pass": sum(pass_list(table, source, validation))}
+            for attack in ("identity", "variable_renaming", "composite"):
+                if table[(source, attack)]:
+                    row[attack] = detection(table, source, ["unwatermarked", "human"], detector,
+                                            validation, attack=attack)["auroc"]
+            design.append(row)
+    summary["validation_design_check"] = design
     summary["robustness"] = robustness
 
     # --- 3. Null diagnostics (test negatives, identity) --------------------
@@ -255,6 +271,13 @@ def render(summary) -> str:
                    f"{fmt_ci(r['auroc_ci95'])} | {r['tpr_at_cal']:.3f} | "
                    f"{r['fpr_at_cal']:.3f} | {r['changed']} | {r['transform_failed']} | "
                    f"{kept}/{total} |")
+    out.append("\n## Validation-only design check (32 tasks)\n")
+    out.append("| Arm | Detector | Pass | AUROC clean | renaming | composite |")
+    out.append("|---|---|---|---|---|---|")
+    for r in summary.get("validation_design_check", []):
+        cells = [f"{r[a]:.3f}" if a in r else "" for a in ("identity", "variable_renaming",
+                                                         "composite")]
+        out.append(f"| {r['arm']} | {r['detector']} | {r['pass']}/32 | " + " | ".join(cells) + " |")
     out.append("\n## Null diagnostics (test negatives, no attack)\n")
     out.append("| Detector / negatives | n scorable | mean z | sd | max | frac z>2 |")
     out.append("|---|---|---|---|---|---|")
