@@ -107,6 +107,43 @@ EWD > original detectors and "invariant mask hurts" replicate on validation. The
 
 The detectors are close to N(0, 1) on negatives. Unigram and EWD read slightly positive on human code. The calibrated cutoffs in `results/main/tables.md` use a normal fit to validation negatives (μ + 2.326σ).
 
+## 7. Metrics the project brief asks for, and independent detection
+
+Source: `results/main/setting_summary.json` (`scripts/main_experiment/analyze_setting.py`). Test split, 132 tasks. The TPR in brackets uses a 1%-FPR cutoff fitted on the validation negatives (μ + 2.326σ), so it is not tuned on test.
+
+| Arm | Pass@1 | Syntax-error rate | Detector | What detection needs | Mean z | AUROC clean | AUROC renaming | AUROC all three |
+|---|---|---|---|---|---|---|---|---|
+| Unwatermarked | 59.1% | 0.0% | – | – | – | – | – | – |
+| Green-Red δ=2 | 53.8% | 0.0% | original z | key only | 0.81 | 0.746 (0.21) | 0.679 (0.13) | 0.589 (0.11) |
+| Green-Red δ=2 | | | EWD | model + prompt | 1.63 | 0.835 (0.31) | 0.719 (0.11) | 0.613 (0.06) |
+| SWEET δ=2 | 56.1% | 0.0% | original SWEET | model + prompt | 2.26 | 0.507 (0.21) | 0.537 (0.07) | 0.521 (0.03) |
+| SWEET δ=2 | | | EWD | model + prompt | 1.49 | 0.819 (0.29) | 0.706 (0.08) | 0.613 (0.04) |
+| SWEET δ=3 | 52.3% | 1.5% | EWD | model + prompt | 1.94 | 0.854 (0.48) | 0.711 (0.16) | 0.619 (0.08) |
+| SWEET + context-free δ=3 | 53.8% | 0.0% | plain z | key only | 1.01 | 0.750 (0.14) | 0.711 (0.09) | 0.627 (0.04) |
+| SWEET + context-free δ=3 | | | EWD | model + prompt | 1.90 | 0.902 (0.30) | 0.805 (0.11) | 0.714 (0.07) |
+
+- **Syntax errors are rare.** Only SWEET δ=3 produces any (2 of 132 completions fail `ast.parse`).
+- **The brief asks for detection without the model or the prompt.** Only the key-only detectors meet that. With key-only detection, the context-free variant (0.750 clean, 0.627 after all three attacks) is no better than Green-Red (0.746, 0.589). The difference isn't significant: p = 0.89 clean and p = 0.26 after all three attacks (paired bootstrap).
+- **The large gains need EWD, which re-runs the model on the prompt.** That is a real trade-off and has to be stated as one. A prompt-free EWD variant (the model re-run on the code alone) is implemented as `score.py --prompt-free-only` but wasn't run before the deadline.
+- **The original SWEET z is large (mean 2.3) but its AUROC is near 0.5.** Too few HumanEval completions have ≥ 10 tokens above the entropy gate, and samples without enough scored tokens rank lowest.
+
+## 8. Second model: Qwen2.5-Coder-1.5B-Instruct (partial)
+
+Qwen uses its chat template with the function header pre-filled in the assistant turn. Raw completion understated Qwen (12/32 vs 19/32 on validation). Only the unwatermarked and Green-Red δ=2 arms finished before the deadline. Detection here is key-only (`scripts/main_experiment/keyonly_check.py`).
+
+QWEN_TABLE
+
+## 9. Implemented but not run before the deadline
+
+The code for each of these is committed and tested (`tests/test_main_experiment.py`), but none of them has results yet:
+
+- **MBPP test (500 tasks)**, via `CWM_SETTING=opencoder-mbpp` / `qwen-mbpp` and `scripts/main_experiment/run_setting.sh`. Each task is converted to HumanEval format. 494 of 500 reference solutions pass in the sandbox; the other 6 are faulty MBPP references.
+- **LLM-paraphrase attack** with Llama-3.1-8B-Instruct (4-bit MLX), via `scripts/main_experiment/paraphrase.py` / `run_paraphrase.sh`.
+- **Prompt-free EWD** scores.
+- **The remaining Qwen arms.**
+
+Expected runtime on the M4 is about 12 h.
+
 ## Findings
 
 1. **EWD detection is the largest and most reliable gain.** It adds +0.09 AUROC (Green-Red) and +0.31 AUROC (SWEET) on the same outputs, and it replicates on validation. The original SWEET detector is near chance on HumanEval because only about 30% of outputs have ≥ 10 tokens above the gate.
@@ -114,13 +151,15 @@ The detectors are close to N(0, 1) on negatives. Unigram and EWD read slightly p
 3. **At matched Pass@1 (53.8%),** SWEET + unigram δ3 + EWD beats Green-Red δ2 + EWD on clean (+0.067) and all-attack (+0.101) AUROC.
 4. **Restricting the watermark to attack-invariant tokens hurts** (AUROC 0.66–0.68). Too few high-entropy tokens remain. This is a negative result.
 5. **Robust detection of short code after combined attacks is still hard.** The best TPR @ 1% FPR is 0.106.
+6. **Model-free detection doesn't benefit.** With the key-only detector the context-free variant is no better than Green-Red. The improvements in findings 1–3 need the model and the prompt at detection time (section 7).
 
 ## Limitations
 
 - One model (1.5B), one benchmark (HumanEval), one sample per task. Pass@1 CIs are about ±8 points.
 - 32 validation tasks give noisy hyperparameter choices. The unigram variant was compared on test after the mask ablation failed. Validation supports the renaming result only.
 - A fixed unigram green list is easier to estimate by an adversary who sees many outputs (Zhao et al. discuss this). Spoofing and key-recovery attacks are not evaluated.
-- Renaming is conservative (it skips functions with comprehensions or lambdas). An LLM-rewrite attack is not included here.
+- Renaming is conservative (it skips functions with comprehensions or lambdas). The LLM-paraphrase attack and MBPP are implemented but have no results yet (section 9).
+- The best detectors need the model and the prompt, which the brief's "independent detection" goal rules out (section 7).
 - The macOS sandbox is defense in depth for benchmark code, not a hardened jail.
 
 ## Reproduce
