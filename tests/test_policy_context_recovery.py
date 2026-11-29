@@ -124,6 +124,15 @@ def test_training_only_stops_before_heldout_evaluation():
     assert 41000000+698*100+5==41069805
 
 
+def test_reassembly_invalidates_training_preflight():
+    notebook=Path(__file__).resolve().parents[1]/'Kaggle_Adaptive_Training.ipynb'
+    cells=json.loads(notebook.read_text(encoding='utf-8'))['cells']
+    assert len(cells)==5
+    assert 'GPU_TRAINING_PREFLIGHT_PASSED = False' in ''.join(cells[0]['source'])
+    assert 'GPU_TRAINING_PREFLIGHT_PASSED = True' in ''.join(cells[2]['source'])
+    assert 'assert GPU_TRAINING_PREFLIGHT_PASSED' in ''.join(cells[3]['source'])
+
+
 def test_saved_failed_run_contexts_are_finite_when_downloaded():
     archive=Path.home()/'Downloads/final_results.zip'
     if not archive.is_file():pytest.skip('Kaggle failed-run archive not downloaded')

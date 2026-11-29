@@ -27,7 +27,7 @@ if recovery is None:
     source=source[:start]+discovery+source[end:]
     wasi=''.join(original['cells'][1]['source'])
     wasi=wasi[:wasi.index('smoke = [')]
-    cell1=source+'\n'+wasi+"\nprint('Verified source and WASI isolation ready.')\n"
+    cell1=source+'\n'+wasi+"\nGPU_TRAINING_PREFLIGHT_PASSED = False\nprint('Verified source and WASI isolation ready.')\n"
     cell2="""# Targeted real-GPU replay; legacy and corrected traces are saved separately.
 REPRO_POLICIES = ('pilot/latest',)  # Add 'initial' for the untrained policy.
 assert archive and feasibility and old_results is not None and old_checkpoints.is_file()
