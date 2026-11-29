@@ -18,7 +18,7 @@ ZIP_NAMES = {
     "base": ("LLM_project-main.zip", "LLM_project_Kaggle.zip"),
     "phase2": ("phase2_implementation.zip",),
     "phase3": ("phase3_implementation.zip",),
-    "recovery": ("final_implementation_recovery.zip",),
+    "recovery": ("final_implementation_recovery.zip", "adaptive_grpo_training_fix.zip"),
 }
 REQUIRED_RECOVERY = {
     "scripts/assemble_kaggle_recovery.py",
@@ -49,13 +49,14 @@ def _dataset_name(path, inputs):
 def _role_path(path, role, inputs):
     parts = _dataset_name(path, inputs)
     label = " ".join(parts)
+    overlay = any(name in label for name in ("final-recovery", "adaptive-grpo-training-fix"))
     if role == "base":
-        return not any(word in label for word in ("phase2", "phase3", "final-recovery"))
+        return not any(word in label for word in ("phase2", "phase3")) and not overlay
     if role == "phase2":
-        return "phase2" in label and "final-recovery" not in label
+        return "phase2" in label and not overlay
     if role == "phase3":
-        return "phase3" in label and "final-recovery" not in label
-    return "final-recovery" in label or "recovery" in label
+        return "phase3" in label and not overlay
+    return overlay or "recovery" in label
 
 
 def _roots_for_marker(inputs, marker):

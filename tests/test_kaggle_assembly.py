@@ -77,6 +77,16 @@ def test_duplicate_phase3_dataset_is_rejected_without_selecting_recovery(tmp_pat
     assert select_source(inputs, "phase3", override=selected) == selected.resolve()
 
 
+def test_extracted_training_fix_is_not_mistaken_for_phase3(tmp_path):
+    inputs, recovery, _ = create_inputs(tmp_path)
+    renamed = recovery.with_name('adaptive-grpo-training-fix')
+    recovery.rename(renamed)
+    assert select_source(inputs,'phase3').name=='llm-phase3'
+    assert select_source(inputs,'phase2').name=='llm-watermark-phase2'
+    assert select_source(inputs,'recovery')==renamed.resolve()
+    assert assemble(inputs,tmp_path/'working')['sources']['recovery']==str(renamed.resolve())
+
+
 def test_extracted_recovery_manifest_is_verified_before_overlay(tmp_path):
     inputs, _, recovery = create_inputs(tmp_path)
     (recovery / "src/code_watermarking/final_run/workers.py").write_bytes(b"tampered")
