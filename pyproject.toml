@@ -20,6 +20,8 @@ research = [
     "huggingface-hub>=0.27,<1",
     "accelerate>=1.2,<2",
     "matplotlib>=3.9,<4",
+    "pandas>=2,<3",
+    "wasmtime==51.0.0",
 ]
 
 [tool.setuptools.packages.find]
@@ -27,6 +29,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src", "scripts"]
 
 [tool.ruff]
 target-version = "py310"

@@ -1,0 +1,2581 @@
+{
+  "action_mode": "sampled",
+  "completion": "Here is the implementation for the given task.\n\n```python\ndef square_Sum(n):\n    sum = 0\n    for i in range(0,n):\n        sum += (2*i+2)**2\n    return sum\n\n# Test the function\nprint(square_Sum(5))  # Output: 300\n```\n\n",
+  "config_sha256": "3eb98f059efb5933ed5784678a7f3bc0861d3b9ea8a3a7a81262baa930c1618b",
+  "decisions": [
+    {
+      "delta": 2.0,
+      "entropy": 0.6249663829803467,
+      "position": 2
+    },
+    {
+      "delta": 2.0,
+      "entropy": 1.9065874814987183,
+      "position": 3
+    },
+    {
+      "delta": 2.0,
+      "entropy": 1.0115270614624023,
+      "position": 4
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.5296616554260254,
+      "position": 5
+    },
+    {
+      "delta": 2.0,
+      "entropy": 2.665822982788086,
+      "position": 6
+    },
+    {
+      "delta": 2.0,
+      "entropy": 1.3419164419174194,
+      "position": 7
+    },
+    {
+      "delta": 2.0,
+      "entropy": 1.171076774597168,
+      "position": 8
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.046717822551727295,
+      "position": 9
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.010865082032978535,
+      "position": 10
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.03202187269926071,
+      "position": 11
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.011403972283005714,
+      "position": 12
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.035618703812360764,
+      "position": 13
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.0056301564909517765,
+      "position": 14
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.03623810037970543,
+      "position": 15
+    },
+    {
+      "delta": 2.0,
+      "entropy": 9.248171409126371e-06,
+      "position": 16
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.0073664202354848385,
+      "position": 17
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.6841068267822266,
+      "position": 18
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.0893937274813652,
+      "position": 19
+    },
+    {
+      "delta": 2.0,
+      "entropy": 1.1736024618148804,
+      "position": 20
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.24520742893218994,
+      "position": 21
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.0017996872775256634,
+      "position": 22
+    },
+    {
+      "delta": 2.0,
+      "entropy": 5.992385194986127e-05,
+      "position": 23
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.03357619419693947,
+      "position": 24
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.00039291070424951613,
+      "position": 25
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.015286337584257126,
+      "position": 26
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.020962100476026535,
+      "position": 27
+    },
+    {
+      "delta": 2.0,
+      "entropy": 7.781119347782806e-05,
+      "position": 28
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.00023434592003468424,
+      "position": 29
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.047214895486831665,
+      "position": 30
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.20934732258319855,
+      "position": 31
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.6145394444465637,
+      "position": 32
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.237163707613945,
+      "position": 33
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.021297065541148186,
+      "position": 34
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.7921411991119385,
+      "position": 35
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.23973695933818817,
+      "position": 36
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.06913621723651886,
+      "position": 37
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.003600383410230279,
+      "position": 38
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.0586039163172245,
+      "position": 39
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.2376396358013153,
+      "position": 40
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.003222221974283457,
+      "position": 41
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.5942569971084595,
+      "position": 42
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.00499839847907424,
+      "position": 43
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.16733594238758087,
+      "position": 44
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.0010680058039724827,
+      "position": 45
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.00023907708236947656,
+      "position": 46
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.015470242127776146,
+      "position": 47
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.7312500476837158,
+      "position": 48
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.8802049160003662,
+      "position": 49
+    },
+    {
+      "delta": 2.0,
+      "entropy": 2.617799758911133,
+      "position": 50
+    },
+    {
+      "delta": 2.0,
+      "entropy": 1.2013866901397705,
+      "position": 51
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.05486331135034561,
+      "position": 52
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.463154673576355,
+      "position": 53
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.2113669514656067,
+      "position": 54
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.033588677644729614,
+      "position": 55
+    },
+    {
+      "delta": 2.0,
+      "entropy": 1.862699537014123e-05,
+      "position": 56
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.0022332025691866875,
+      "position": 57
+    },
+    {
+      "delta": 2.0,
+      "entropy": 4.717701813206077e-06,
+      "position": 58
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.00047865239321254194,
+      "position": 59
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.46443015336990356,
+      "position": 60
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.7063103318214417,
+      "position": 61
+    },
+    {
+      "delta": 2.0,
+      "entropy": 1.0159976482391357,
+      "position": 62
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.006470015738159418,
+      "position": 63
+    },
+    {
+      "delta": 2.0,
+      "entropy": 2.102710723876953,
+      "position": 64
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.3654205799102783,
+      "position": 65
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.001821235753595829,
+      "position": 66
+    },
+    {
+      "delta": 2.0,
+      "entropy": 2.449423313140869,
+      "position": 67
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.0394408218562603,
+      "position": 68
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.045527104288339615,
+      "position": 69
+    },
+    {
+      "delta": 2.0,
+      "entropy": 0.715959370136261,
+      "position": 70
+    }
+  ],
+  "eligible_positions": 69,
+  "eos_reached": false,
+  "evaluation_policy_sha256": null,
+  "evaluations": {
+    "green_red": {
+      "attacks": {
+        "black": {
+          "passed": true,
+          "score": {
+            "adjusted_evidence": -2.7423191088439745,
+            "continuous_adjusted_evidence": -2.7423191088439745,
+            "continuous_raw_z": -0.8006407690254357,
+            "evidence_sum": -4.084062843001448,
+            "expected_green_count": 21.084062843001448,
+            "features": [
+              {
+                "entropy": 4.447483062744141,
+                "green": true,
+                "green_probability_mass": 0.43498629331588745,
+                "green_set_cardinality": 48320,
+                "position": 2,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.8337958455085754,
+                "green": false,
+                "green_probability_mass": 0.09906681627035141,
+                "green_set_cardinality": 48320,
+                "position": 3,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.402682900428772,
+                "green": false,
+                "green_probability_mass": 0.11861075460910797,
+                "green_set_cardinality": 48320,
+                "position": 4,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.9413760304450989,
+                "green": true,
+                "green_probability_mass": 0.8676709532737732,
+                "green_set_cardinality": 48320,
+                "position": 5,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.976851224899292,
+                "green": false,
+                "green_probability_mass": 0.08042238652706146,
+                "green_set_cardinality": 48320,
+                "position": 6,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.91526198387146,
+                "green": true,
+                "green_probability_mass": 0.8748141527175903,
+                "green_set_cardinality": 48320,
+                "position": 7,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.5026360154151917,
+                "green": true,
+                "green_probability_mass": 0.9292815327644348,
+                "green_set_cardinality": 48320,
+                "position": 8,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.11102667450904846,
+                "green": false,
+                "green_probability_mass": 0.0025855761487036943,
+                "green_set_cardinality": 48320,
+                "position": 9,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.002775518922135234,
+                "green": false,
+                "green_probability_mass": 0.000240503009990789,
+                "green_set_cardinality": 48320,
+                "position": 10,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.26385900378227234,
+                "green": false,
+                "green_probability_mass": 0.010081203654408455,
+                "green_set_cardinality": 48320,
+                "position": 11,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.0009458033600822091,
+                "green": false,
+                "green_probability_mass": 5.0456481403671205e-05,
+                "green_set_cardinality": 48320,
+                "position": 12,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.133657693862915,
+                "green": true,
+                "green_probability_mass": 0.9830842018127441,
+                "green_set_cardinality": 48320,
+                "position": 13,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.3876549005508423,
+                "green": true,
+                "green_probability_mass": 0.9489855170249939,
+                "green_set_cardinality": 48320,
+                "position": 14,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.0012650997377932072,
+                "green": false,
+                "green_probability_mass": 0.00010389869567006826,
+                "green_set_cardinality": 48320,
+                "position": 15,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.06388911604881287,
+                "green": false,
+                "green_probability_mass": 0.0006969624664634466,
+                "green_set_cardinality": 48320,
+                "position": 16,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.23006002604961395,
+                "green": true,
+                "green_probability_mass": 0.9968588948249817,
+                "green_set_cardinality": 48320,
+                "position": 17,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.10270167142152786,
+                "green": true,
+                "green_probability_mass": 0.020788870751857758,
+                "green_set_cardinality": 48320,
+                "position": 18,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.7291223406791687,
+                "green": false,
+                "green_probability_mass": 0.396320641040802,
+                "green_set_cardinality": 48320,
+                "position": 19,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.0749250203371048,
+                "green": true,
+                "green_probability_mass": 0.9888377785682678,
+                "green_set_cardinality": 48320,
+                "position": 20,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.9182828664779663,
+                "green": false,
+                "green_probability_mass": 0.8308079838752747,
+                "green_set_cardinality": 48320,
+                "position": 21,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.05650313198566437,
+                "green": true,
+                "green_probability_mass": 0.9972231984138489,
+                "green_set_cardinality": 48320,
+                "position": 22,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.239008367061615,
+                "green": true,
+                "green_probability_mass": 0.9895484447479248,
+                "green_set_cardinality": 48320,
+                "position": 23,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.6638548374176025,
+                "green": false,
+                "green_probability_mass": 0.3149489164352417,
+                "green_set_cardinality": 48320,
+                "position": 24,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.7260512113571167,
+                "green": false,
+                "green_probability_mass": 0.8837214112281799,
+                "green_set_cardinality": 48320,
+                "position": 25,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.35748472809791565,
+                "green": false,
+                "green_probability_mass": 0.0037158834747970104,
+                "green_set_cardinality": 48320,
+                "position": 26,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.7668875455856323,
+                "green": false,
+                "green_probability_mass": 0.5810267329216003,
+                "green_set_cardinality": 48320,
+                "position": 27,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.030953358858823776,
+                "green": true,
+                "green_probability_mass": 0.9981771111488342,
+                "green_set_cardinality": 48320,
+                "position": 28,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.06909814476966858,
+                "green": true,
+                "green_probability_mass": 0.9962930083274841,
+                "green_set_cardinality": 48320,
+                "position": 29,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.007122310809791088,
+                "green": false,
+                "green_probability_mass": 0.0008592783706262708,
+                "green_set_cardinality": 48320,
+                "position": 30,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.0017076715594157577,
+                "green": false,
+                "green_probability_mass": 0.9999353289604187,
+                "green_set_cardinality": 48320,
+                "position": 31,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.5099362730979919,
+                "green": false,
+                "green_probability_mass": 0.9575393199920654,
+                "green_set_cardinality": 48320,
+                "position": 32,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.1731607913970947,
+                "green": false,
+                "green_probability_mass": 0.04255938157439232,
+                "green_set_cardinality": 48320,
+                "position": 33,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.05545150116086006,
+                "green": false,
+                "green_probability_mass": 0.005114982835948467,
+                "green_set_cardinality": 48320,
+                "position": 34,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.10880742967128754,
+                "green": true,
+                "green_probability_mass": 0.9970694780349731,
+                "green_set_cardinality": 48320,
+                "position": 35,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.26673924922943115,
+                "green": true,
+                "green_probability_mass": 0.9776936173439026,
+                "green_set_cardinality": 48320,
+                "position": 36,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.12416734546422958,
+                "green": false,
+                "green_probability_mass": 0.026450462639331818,
+                "green_set_cardinality": 48320,
+                "position": 37,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.10035225749015808,
+                "green": true,
+                "green_probability_mass": 0.9992857575416565,
+                "green_set_cardinality": 48320,
+                "position": 38,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.2895947992801666,
+                "green": true,
+                "green_probability_mass": 0.9987017512321472,
+                "green_set_cardinality": 48320,
+                "position": 39,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.051328182220459,
+                "green": false,
+                "green_probability_mass": 0.7299033999443054,
+                "green_set_cardinality": 48320,
+                "position": 40,
+                "switch_probability": null,
+                "vocab_size": 96640
+              }
+            ],
+            "green_count": 17,
+            "green_fraction": 0.4358974358974359,
+            "mean_green_probability_mass": 0.540616995974396,
+            "mean_green_set_cardinality": 48320,
+            "raw_z": -0.8006407690254357,
+            "scored_tokens": 39,
+            "status": "ok",
+            "token_ids": [
+              1231,
+              9866,
+              1591,
+              851,
+              1943,
+              1471,
+              741,
+              3144,
+              763,
+              702,
+              275,
+              733,
+              741,
+              848,
+              1079,
+              783,
+              2594,
+              267,
+              275,
+              271,
+              787,
+              1471,
+              765,
+              3144,
+              1919,
+              799,
+              277,
+              832,
+              1079,
+              967,
+              702,
+              277,
+              268,
+              3591,
+              702,
+              277,
+              733,
+              741,
+              949,
+              3144,
+              733
+            ],
+            "variance_sum": 2.217935194657865
+          },
+          "source": "def square_Sum(n):\n    sum = 0\n    for i in range(0, n):\n        sum += (2 * i + 2) ** 2\n    return sum\n",
+          "transform_status": "changed"
+        },
+        "comment_removal": {
+          "passed": true,
+          "score": {
+            "adjusted_evidence": 0.6852720760303826,
+            "continuous_adjusted_evidence": 0.6852720760303826,
+            "continuous_raw_z": 0.0,
+            "evidence_sum": 1.0505935857072473,
+            "expected_green_count": 15.949406414292753,
+            "features": [
+              {
+                "entropy": 4.447483062744141,
+                "green": true,
+                "green_probability_mass": 0.43498629331588745,
+                "green_set_cardinality": 48320,
+                "position": 2,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.8337958455085754,
+                "green": false,
+                "green_probability_mass": 0.09906681627035141,
+                "green_set_cardinality": 48320,
+                "position": 3,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.402682900428772,
+                "green": false,
+                "green_probability_mass": 0.11861075460910797,
+                "green_set_cardinality": 48320,
+                "position": 4,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.9413760304450989,
+                "green": true,
+                "green_probability_mass": 0.8676709532737732,
+                "green_set_cardinality": 48320,
+                "position": 5,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.976851224899292,
+                "green": false,
+                "green_probability_mass": 0.08042238652706146,
+                "green_set_cardinality": 48320,
+                "position": 6,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.91526198387146,
+                "green": true,
+                "green_probability_mass": 0.8748141527175903,
+                "green_set_cardinality": 48320,
+                "position": 7,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.5026360154151917,
+                "green": true,
+                "green_probability_mass": 0.9292815327644348,
+                "green_set_cardinality": 48320,
+                "position": 8,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.11102667450904846,
+                "green": false,
+                "green_probability_mass": 0.0025855761487036943,
+                "green_set_cardinality": 48320,
+                "position": 9,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.002775518922135234,
+                "green": false,
+                "green_probability_mass": 0.000240503009990789,
+                "green_set_cardinality": 48320,
+                "position": 10,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.26385900378227234,
+                "green": false,
+                "green_probability_mass": 0.010081203654408455,
+                "green_set_cardinality": 48320,
+                "position": 11,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.0009458033600822091,
+                "green": false,
+                "green_probability_mass": 5.0456481403671205e-05,
+                "green_set_cardinality": 48320,
+                "position": 12,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.133657693862915,
+                "green": true,
+                "green_probability_mass": 0.9830842018127441,
+                "green_set_cardinality": 48320,
+                "position": 13,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.3876549005508423,
+                "green": true,
+                "green_probability_mass": 0.9489855170249939,
+                "green_set_cardinality": 48320,
+                "position": 14,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.0012650997377932072,
+                "green": false,
+                "green_probability_mass": 0.00010389869567006826,
+                "green_set_cardinality": 48320,
+                "position": 15,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.06388911604881287,
+                "green": false,
+                "green_probability_mass": 0.0006969624664634466,
+                "green_set_cardinality": 48320,
+                "position": 16,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.23006002604961395,
+                "green": true,
+                "green_probability_mass": 0.9968588948249817,
+                "green_set_cardinality": 48320,
+                "position": 17,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.10270167142152786,
+                "green": true,
+                "green_probability_mass": 0.020788870751857758,
+                "green_set_cardinality": 48320,
+                "position": 18,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.7291223406791687,
+                "green": true,
+                "green_probability_mass": 0.396320641040802,
+                "green_set_cardinality": 48320,
+                "position": 19,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.7185655832290649,
+                "green": false,
+                "green_probability_mass": 0.7074580192565918,
+                "green_set_cardinality": 48320,
+                "position": 20,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.09840172529220581,
+                "green": false,
+                "green_probability_mass": 0.0011585729662328959,
+                "green_set_cardinality": 48320,
+                "position": 21,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.3358268737792969,
+                "green": true,
+                "green_probability_mass": 0.9818844795227051,
+                "green_set_cardinality": 48320,
+                "position": 22,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.8414435982704163,
+                "green": false,
+                "green_probability_mass": 0.4547637403011322,
+                "green_set_cardinality": 48320,
+                "position": 23,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.1739615201950073,
+                "green": false,
+                "green_probability_mass": 0.7811985611915588,
+                "green_set_cardinality": 48320,
+                "position": 24,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.44139012694358826,
+                "green": false,
+                "green_probability_mass": 0.004936249926686287,
+                "green_set_cardinality": 48320,
+                "position": 25,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.3644729256629944,
+                "green": true,
+                "green_probability_mass": 0.922481894493103,
+                "green_set_cardinality": 48320,
+                "position": 26,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.7029677629470825,
+                "green": true,
+                "green_probability_mass": 0.9984056353569031,
+                "green_set_cardinality": 48320,
+                "position": 27,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.01198294386267662,
+                "green": true,
+                "green_probability_mass": 0.001314729917794466,
+                "green_set_cardinality": 48320,
+                "position": 28,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.8611994385719299,
+                "green": true,
+                "green_probability_mass": 0.6877725124359131,
+                "green_set_cardinality": 48320,
+                "position": 29,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.050037216395139694,
+                "green": false,
+                "green_probability_mass": 0.0029293750412762165,
+                "green_set_cardinality": 48320,
+                "position": 30,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.2815505564212799,
+                "green": true,
+                "green_probability_mass": 0.9733161330223083,
+                "green_set_cardinality": 48320,
+                "position": 31,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.06394430249929428,
+                "green": false,
+                "green_probability_mass": 0.011021899990737438,
+                "green_set_cardinality": 48320,
+                "position": 32,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.07194644212722778,
+                "green": true,
+                "green_probability_mass": 0.9992560148239136,
+                "green_set_cardinality": 48320,
+                "position": 33,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.25800490379333496,
+                "green": true,
+                "green_probability_mass": 0.9990931153297424,
+                "green_set_cardinality": 48320,
+                "position": 34,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.0189882516860962,
+                "green": false,
+                "green_probability_mass": 0.6577658653259277,
+                "green_set_cardinality": 48320,
+                "position": 35,
+                "switch_probability": null,
+                "vocab_size": 96640
+              }
+            ],
+            "green_count": 17,
+            "green_fraction": 0.5,
+            "mean_green_probability_mass": 0.4691001886556692,
+            "mean_green_set_cardinality": 48320,
+            "raw_z": 0.0,
+            "scored_tokens": 34,
+            "status": "ok",
+            "token_ids": [
+              1231,
+              9866,
+              1591,
+              851,
+              1943,
+              1471,
+              741,
+              3144,
+              763,
+              702,
+              275,
+              733,
+              741,
+              848,
+              1079,
+              783,
+              2594,
+              267,
+              275,
+              10676,
+              1471,
+              765,
+              3144,
+              1919,
+              799,
+              277,
+              23935,
+              270,
+              277,
+              33175,
+              277,
+              733,
+              741,
+              949,
+              3144,
+              733
+            ],
+            "variance_sum": 2.350408880923946
+          },
+          "source": "def square_Sum(n):\n    sum = 0\n    for i in range(0,n):\n        sum += (2*i+2)**2\n    return sum\n",
+          "transform_status": "unchanged"
+        },
+        "ruff": {
+          "passed": true,
+          "score": {
+            "adjusted_evidence": -2.7423191088439745,
+            "continuous_adjusted_evidence": -2.7423191088439745,
+            "continuous_raw_z": -0.8006407690254357,
+            "evidence_sum": -4.084062843001448,
+            "expected_green_count": 21.084062843001448,
+            "features": [
+              {
+                "entropy": 4.447483062744141,
+                "green": true,
+                "green_probability_mass": 0.43498629331588745,
+                "green_set_cardinality": 48320,
+                "position": 2,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.8337958455085754,
+                "green": false,
+                "green_probability_mass": 0.09906681627035141,
+                "green_set_cardinality": 48320,
+                "position": 3,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.402682900428772,
+                "green": false,
+                "green_probability_mass": 0.11861075460910797,
+                "green_set_cardinality": 48320,
+                "position": 4,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.9413760304450989,
+                "green": true,
+                "green_probability_mass": 0.8676709532737732,
+                "green_set_cardinality": 48320,
+                "position": 5,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.976851224899292,
+                "green": false,
+                "green_probability_mass": 0.08042238652706146,
+                "green_set_cardinality": 48320,
+                "position": 6,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.91526198387146,
+                "green": true,
+                "green_probability_mass": 0.8748141527175903,
+                "green_set_cardinality": 48320,
+                "position": 7,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.5026360154151917,
+                "green": true,
+                "green_probability_mass": 0.9292815327644348,
+                "green_set_cardinality": 48320,
+                "position": 8,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.11102667450904846,
+                "green": false,
+                "green_probability_mass": 0.0025855761487036943,
+                "green_set_cardinality": 48320,
+                "position": 9,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.002775518922135234,
+                "green": false,
+                "green_probability_mass": 0.000240503009990789,
+                "green_set_cardinality": 48320,
+                "position": 10,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.26385900378227234,
+                "green": false,
+                "green_probability_mass": 0.010081203654408455,
+                "green_set_cardinality": 48320,
+                "position": 11,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.0009458033600822091,
+                "green": false,
+                "green_probability_mass": 5.0456481403671205e-05,
+                "green_set_cardinality": 48320,
+                "position": 12,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.133657693862915,
+                "green": true,
+                "green_probability_mass": 0.9830842018127441,
+                "green_set_cardinality": 48320,
+                "position": 13,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.3876549005508423,
+                "green": true,
+                "green_probability_mass": 0.9489855170249939,
+                "green_set_cardinality": 48320,
+                "position": 14,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.0012650997377932072,
+                "green": false,
+                "green_probability_mass": 0.00010389869567006826,
+                "green_set_cardinality": 48320,
+                "position": 15,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.06388911604881287,
+                "green": false,
+                "green_probability_mass": 0.0006969624664634466,
+                "green_set_cardinality": 48320,
+                "position": 16,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.23006002604961395,
+                "green": true,
+                "green_probability_mass": 0.9968588948249817,
+                "green_set_cardinality": 48320,
+                "position": 17,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.10270167142152786,
+                "green": true,
+                "green_probability_mass": 0.020788870751857758,
+                "green_set_cardinality": 48320,
+                "position": 18,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.7291223406791687,
+                "green": false,
+                "green_probability_mass": 0.396320641040802,
+                "green_set_cardinality": 48320,
+                "position": 19,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.0749250203371048,
+                "green": true,
+                "green_probability_mass": 0.9888377785682678,
+                "green_set_cardinality": 48320,
+                "position": 20,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.9182828664779663,
+                "green": false,
+                "green_probability_mass": 0.8308079838752747,
+                "green_set_cardinality": 48320,
+                "position": 21,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.05650313198566437,
+                "green": true,
+                "green_probability_mass": 0.9972231984138489,
+                "green_set_cardinality": 48320,
+                "position": 22,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.239008367061615,
+                "green": true,
+                "green_probability_mass": 0.9895484447479248,
+                "green_set_cardinality": 48320,
+                "position": 23,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.6638548374176025,
+                "green": false,
+                "green_probability_mass": 0.3149489164352417,
+                "green_set_cardinality": 48320,
+                "position": 24,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.7260512113571167,
+                "green": false,
+                "green_probability_mass": 0.8837214112281799,
+                "green_set_cardinality": 48320,
+                "position": 25,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.35748472809791565,
+                "green": false,
+                "green_probability_mass": 0.0037158834747970104,
+                "green_set_cardinality": 48320,
+                "position": 26,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.7668875455856323,
+                "green": false,
+                "green_probability_mass": 0.5810267329216003,
+                "green_set_cardinality": 48320,
+                "position": 27,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.030953358858823776,
+                "green": true,
+                "green_probability_mass": 0.9981771111488342,
+                "green_set_cardinality": 48320,
+                "position": 28,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.06909814476966858,
+                "green": true,
+                "green_probability_mass": 0.9962930083274841,
+                "green_set_cardinality": 48320,
+                "position": 29,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.007122310809791088,
+                "green": false,
+                "green_probability_mass": 0.0008592783706262708,
+                "green_set_cardinality": 48320,
+                "position": 30,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.0017076715594157577,
+                "green": false,
+                "green_probability_mass": 0.9999353289604187,
+                "green_set_cardinality": 48320,
+                "position": 31,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.5099362730979919,
+                "green": false,
+                "green_probability_mass": 0.9575393199920654,
+                "green_set_cardinality": 48320,
+                "position": 32,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.1731607913970947,
+                "green": false,
+                "green_probability_mass": 0.04255938157439232,
+                "green_set_cardinality": 48320,
+                "position": 33,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.05545150116086006,
+                "green": false,
+                "green_probability_mass": 0.005114982835948467,
+                "green_set_cardinality": 48320,
+                "position": 34,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.10880742967128754,
+                "green": true,
+                "green_probability_mass": 0.9970694780349731,
+                "green_set_cardinality": 48320,
+                "position": 35,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.26673924922943115,
+                "green": true,
+                "green_probability_mass": 0.9776936173439026,
+                "green_set_cardinality": 48320,
+                "position": 36,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.12416734546422958,
+                "green": false,
+                "green_probability_mass": 0.026450462639331818,
+                "green_set_cardinality": 48320,
+                "position": 37,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.10035225749015808,
+                "green": true,
+                "green_probability_mass": 0.9992857575416565,
+                "green_set_cardinality": 48320,
+                "position": 38,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.2895947992801666,
+                "green": true,
+                "green_probability_mass": 0.9987017512321472,
+                "green_set_cardinality": 48320,
+                "position": 39,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.051328182220459,
+                "green": false,
+                "green_probability_mass": 0.7299033999443054,
+                "green_set_cardinality": 48320,
+                "position": 40,
+                "switch_probability": null,
+                "vocab_size": 96640
+              }
+            ],
+            "green_count": 17,
+            "green_fraction": 0.4358974358974359,
+            "mean_green_probability_mass": 0.540616995974396,
+            "mean_green_set_cardinality": 48320,
+            "raw_z": -0.8006407690254357,
+            "scored_tokens": 39,
+            "status": "ok",
+            "token_ids": [
+              1231,
+              9866,
+              1591,
+              851,
+              1943,
+              1471,
+              741,
+              3144,
+              763,
+              702,
+              275,
+              733,
+              741,
+              848,
+              1079,
+              783,
+              2594,
+              267,
+              275,
+              271,
+              787,
+              1471,
+              765,
+              3144,
+              1919,
+              799,
+              277,
+              832,
+              1079,
+              967,
+              702,
+              277,
+              268,
+              3591,
+              702,
+              277,
+              733,
+              741,
+              949,
+              3144,
+              733
+            ],
+            "variance_sum": 2.217935194657865
+          },
+          "source": "def square_Sum(n):\n    sum = 0\n    for i in range(0, n):\n        sum += (2 * i + 2) ** 2\n    return sum\n",
+          "transform_status": "changed"
+        },
+        "variable_renaming": {
+          "passed": true,
+          "score": {
+            "adjusted_evidence": -0.16719092003360378,
+            "continuous_adjusted_evidence": -0.16719092003360378,
+            "continuous_raw_z": -0.16012815380508713,
+            "evidence_sum": -0.2936811092517928,
+            "expected_green_count": 19.293681109251793,
+            "features": [
+              {
+                "entropy": 4.447483062744141,
+                "green": true,
+                "green_probability_mass": 0.43498629331588745,
+                "green_set_cardinality": 48320,
+                "position": 2,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.8337958455085754,
+                "green": false,
+                "green_probability_mass": 0.09906681627035141,
+                "green_set_cardinality": 48320,
+                "position": 3,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.402682900428772,
+                "green": false,
+                "green_probability_mass": 0.11861075460910797,
+                "green_set_cardinality": 48320,
+                "position": 4,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.9413760304450989,
+                "green": true,
+                "green_probability_mass": 0.8676709532737732,
+                "green_set_cardinality": 48320,
+                "position": 5,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.976851224899292,
+                "green": false,
+                "green_probability_mass": 0.08042238652706146,
+                "green_set_cardinality": 48320,
+                "position": 6,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.91526198387146,
+                "green": true,
+                "green_probability_mass": 0.8748141527175903,
+                "green_set_cardinality": 48320,
+                "position": 7,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.8199188709259033,
+                "green": true,
+                "green_probability_mass": 0.9258655309677124,
+                "green_set_cardinality": 48320,
+                "position": 8,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.5732811093330383,
+                "green": false,
+                "green_probability_mass": 0.0108783645555377,
+                "green_set_cardinality": 48320,
+                "position": 9,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 2.200821876525879,
+                "green": false,
+                "green_probability_mass": 0.12120622396469116,
+                "green_set_cardinality": 48320,
+                "position": 10,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.263784408569336,
+                "green": false,
+                "green_probability_mass": 0.48979565501213074,
+                "green_set_cardinality": 48320,
+                "position": 11,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.47682473063468933,
+                "green": false,
+                "green_probability_mass": 0.03281307965517044,
+                "green_set_cardinality": 48320,
+                "position": 12,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.0018971714889630675,
+                "green": false,
+                "green_probability_mass": 0.00010819535964401439,
+                "green_set_cardinality": 48320,
+                "position": 13,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.6541521549224854,
+                "green": true,
+                "green_probability_mass": 0.959334671497345,
+                "green_set_cardinality": 48320,
+                "position": 14,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.4041098356246948,
+                "green": true,
+                "green_probability_mass": 0.8609743714332581,
+                "green_set_cardinality": 48320,
+                "position": 15,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.785446047782898,
+                "green": true,
+                "green_probability_mass": 0.9941293001174927,
+                "green_set_cardinality": 48320,
+                "position": 16,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.016125816851854324,
+                "green": true,
+                "green_probability_mass": 0.9985712170600891,
+                "green_set_cardinality": 48320,
+                "position": 17,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.18453970551490784,
+                "green": true,
+                "green_probability_mass": 0.9900268912315369,
+                "green_set_cardinality": 48320,
+                "position": 18,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.6850417852401733,
+                "green": true,
+                "green_probability_mass": 0.9775390625,
+                "green_set_cardinality": 48320,
+                "position": 19,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.48499050736427307,
+                "green": true,
+                "green_probability_mass": 0.1418873816728592,
+                "green_set_cardinality": 48320,
+                "position": 20,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.8126093149185181,
+                "green": true,
+                "green_probability_mass": 0.3977985382080078,
+                "green_set_cardinality": 48320,
+                "position": 21,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.7814712524414062,
+                "green": false,
+                "green_probability_mass": 0.7418970465660095,
+                "green_set_cardinality": 48320,
+                "position": 22,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.1754046082496643,
+                "green": false,
+                "green_probability_mass": 0.0029271498788148165,
+                "green_set_cardinality": 48320,
+                "position": 23,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.6098852157592773,
+                "green": true,
+                "green_probability_mass": 0.9802363514900208,
+                "green_set_cardinality": 48320,
+                "position": 24,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.5958201289176941,
+                "green": false,
+                "green_probability_mass": 0.22470396757125854,
+                "green_set_cardinality": 48320,
+                "position": 25,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.8125687837600708,
+                "green": true,
+                "green_probability_mass": 0.7201287150382996,
+                "green_set_cardinality": 48320,
+                "position": 26,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.6042280793190002,
+                "green": true,
+                "green_probability_mass": 0.0836334154009819,
+                "green_set_cardinality": 48320,
+                "position": 27,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.20472827553749084,
+                "green": false,
+                "green_probability_mass": 0.9730587005615234,
+                "green_set_cardinality": 48320,
+                "position": 28,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.706214189529419,
+                "green": true,
+                "green_probability_mass": 0.8371353149414062,
+                "green_set_cardinality": 48320,
+                "position": 29,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.00600376958027482,
+                "green": false,
+                "green_probability_mass": 4.920566880173283e-06,
+                "green_set_cardinality": 48320,
+                "position": 30,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.7050095200538635,
+                "green": false,
+                "green_probability_mass": 0.3092137575149536,
+                "green_set_cardinality": 48320,
+                "position": 31,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.04139547422528267,
+                "green": false,
+                "green_probability_mass": 0.9968925714492798,
+                "green_set_cardinality": 48320,
+                "position": 32,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.4060705602169037,
+                "green": true,
+                "green_probability_mass": 0.9487192034721375,
+                "green_set_cardinality": 48320,
+                "position": 33,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.049787212163209915,
+                "green": false,
+                "green_probability_mass": 0.0016897168243303895,
+                "green_set_cardinality": 48320,
+                "position": 34,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.5522816181182861,
+                "green": true,
+                "green_probability_mass": 0.9291788935661316,
+                "green_set_cardinality": 48320,
+                "position": 35,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.1241658553481102,
+                "green": false,
+                "green_probability_mass": 0.02579508163034916,
+                "green_set_cardinality": 48320,
+                "position": 36,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.18279466032981873,
+                "green": true,
+                "green_probability_mass": 0.9987636804580688,
+                "green_set_cardinality": 48320,
+                "position": 37,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.4230863153934479,
+                "green": false,
+                "green_probability_mass": 0.07287771999835968,
+                "green_set_cardinality": 48320,
+                "position": 38,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 0.0006800440023653209,
+                "green": false,
+                "green_probability_mass": 1.2547472579171881e-05,
+                "green_set_cardinality": 48320,
+                "position": 39,
+                "switch_probability": null,
+                "vocab_size": 96640
+              },
+              {
+                "entropy": 1.1778876781463623,
+                "green": false,
+                "green_probability_mass": 0.0703125149011612,
+                "green_set_cardinality": 48320,
+                "position": 40,
+                "switch_probability": null,
+                "vocab_size": 96640
+              }
+            ],
+            "green_count": 19,
+            "green_fraction": 0.48717948717948717,
+            "mean_green_probability_mass": 0.49470977203209726,
+            "mean_green_set_cardinality": 48320,
+            "raw_z": -0.16012815380508713,
+            "scored_tokens": 39,
+            "status": "ok",
+            "token_ids": [
+              1231,
+              9866,
+              1591,
+              851,
+              1943,
+              1471,
+              741,
+              827,
+              275,
+              763,
+              702,
+              275,
+              733,
+              741,
+              848,
+              827,
+              276,
+              783,
+              2594,
+              267,
+              275,
+              10676,
+              1471,
+              765,
+              827,
+              275,
+              1919,
+              799,
+              277,
+              49550,
+              276,
+              270,
+              277,
+              33175,
+              277,
+              733,
+              741,
+              949,
+              827,
+              275,
+              733
+            ],
+            "variance_sum": 3.0855077983733907
+          },
+          "source": "def square_Sum(n):\n    v0 = 0\n    for v1 in range(0,n):\n        v0 += (2*v1+2)**2\n    return v0\n",
+          "transform_status": "changed"
+        }
+      },
+      "original": {
+        "passed": true,
+        "score": {
+          "adjusted_evidence": 0.6852720760303826,
+          "continuous_adjusted_evidence": 0.6852720760303826,
+          "continuous_raw_z": 0.0,
+          "evidence_sum": 1.0505935857072473,
+          "expected_green_count": 15.949406414292753,
+          "features": [
+            {
+              "entropy": 4.447483062744141,
+              "green": true,
+              "green_probability_mass": 0.43498629331588745,
+              "green_set_cardinality": 48320,
+              "position": 2,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.8337958455085754,
+              "green": false,
+              "green_probability_mass": 0.09906681627035141,
+              "green_set_cardinality": 48320,
+              "position": 3,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 1.402682900428772,
+              "green": false,
+              "green_probability_mass": 0.11861075460910797,
+              "green_set_cardinality": 48320,
+              "position": 4,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.9413760304450989,
+              "green": true,
+              "green_probability_mass": 0.8676709532737732,
+              "green_set_cardinality": 48320,
+              "position": 5,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.976851224899292,
+              "green": false,
+              "green_probability_mass": 0.08042238652706146,
+              "green_set_cardinality": 48320,
+              "position": 6,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 1.91526198387146,
+              "green": true,
+              "green_probability_mass": 0.8748141527175903,
+              "green_set_cardinality": 48320,
+              "position": 7,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.5026360154151917,
+              "green": true,
+              "green_probability_mass": 0.9292815327644348,
+              "green_set_cardinality": 48320,
+              "position": 8,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.11102667450904846,
+              "green": false,
+              "green_probability_mass": 0.0025855761487036943,
+              "green_set_cardinality": 48320,
+              "position": 9,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.002775518922135234,
+              "green": false,
+              "green_probability_mass": 0.000240503009990789,
+              "green_set_cardinality": 48320,
+              "position": 10,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.26385900378227234,
+              "green": false,
+              "green_probability_mass": 0.010081203654408455,
+              "green_set_cardinality": 48320,
+              "position": 11,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.0009458033600822091,
+              "green": false,
+              "green_probability_mass": 5.0456481403671205e-05,
+              "green_set_cardinality": 48320,
+              "position": 12,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 1.133657693862915,
+              "green": true,
+              "green_probability_mass": 0.9830842018127441,
+              "green_set_cardinality": 48320,
+              "position": 13,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.3876549005508423,
+              "green": true,
+              "green_probability_mass": 0.9489855170249939,
+              "green_set_cardinality": 48320,
+              "position": 14,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.0012650997377932072,
+              "green": false,
+              "green_probability_mass": 0.00010389869567006826,
+              "green_set_cardinality": 48320,
+              "position": 15,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.06388911604881287,
+              "green": false,
+              "green_probability_mass": 0.0006969624664634466,
+              "green_set_cardinality": 48320,
+              "position": 16,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.23006002604961395,
+              "green": true,
+              "green_probability_mass": 0.9968588948249817,
+              "green_set_cardinality": 48320,
+              "position": 17,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.10270167142152786,
+              "green": true,
+              "green_probability_mass": 0.020788870751857758,
+              "green_set_cardinality": 48320,
+              "position": 18,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.7291223406791687,
+              "green": true,
+              "green_probability_mass": 0.396320641040802,
+              "green_set_cardinality": 48320,
+              "position": 19,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.7185655832290649,
+              "green": false,
+              "green_probability_mass": 0.7074580192565918,
+              "green_set_cardinality": 48320,
+              "position": 20,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.09840172529220581,
+              "green": false,
+              "green_probability_mass": 0.0011585729662328959,
+              "green_set_cardinality": 48320,
+              "position": 21,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.3358268737792969,
+              "green": true,
+              "green_probability_mass": 0.9818844795227051,
+              "green_set_cardinality": 48320,
+              "position": 22,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.8414435982704163,
+              "green": false,
+              "green_probability_mass": 0.4547637403011322,
+              "green_set_cardinality": 48320,
+              "position": 23,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 1.1739615201950073,
+              "green": false,
+              "green_probability_mass": 0.7811985611915588,
+              "green_set_cardinality": 48320,
+              "position": 24,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.44139012694358826,
+              "green": false,
+              "green_probability_mass": 0.004936249926686287,
+              "green_set_cardinality": 48320,
+              "position": 25,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.3644729256629944,
+              "green": true,
+              "green_probability_mass": 0.922481894493103,
+              "green_set_cardinality": 48320,
+              "position": 26,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.7029677629470825,
+              "green": true,
+              "green_probability_mass": 0.9984056353569031,
+              "green_set_cardinality": 48320,
+              "position": 27,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.01198294386267662,
+              "green": true,
+              "green_probability_mass": 0.001314729917794466,
+              "green_set_cardinality": 48320,
+              "position": 28,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.8611994385719299,
+              "green": true,
+              "green_probability_mass": 0.6877725124359131,
+              "green_set_cardinality": 48320,
+              "position": 29,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.050037216395139694,
+              "green": false,
+              "green_probability_mass": 0.0029293750412762165,
+              "green_set_cardinality": 48320,
+              "position": 30,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.2815505564212799,
+              "green": true,
+              "green_probability_mass": 0.9733161330223083,
+              "green_set_cardinality": 48320,
+              "position": 31,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.06394430249929428,
+              "green": false,
+              "green_probability_mass": 0.011021899990737438,
+              "green_set_cardinality": 48320,
+              "position": 32,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.07194644212722778,
+              "green": true,
+              "green_probability_mass": 0.9992560148239136,
+              "green_set_cardinality": 48320,
+              "position": 33,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 0.25800490379333496,
+              "green": true,
+              "green_probability_mass": 0.9990931153297424,
+              "green_set_cardinality": 48320,
+              "position": 34,
+              "switch_probability": null,
+              "vocab_size": 96640
+            },
+            {
+              "entropy": 1.0189882516860962,
+              "green": false,
+              "green_probability_mass": 0.6577658653259277,
+              "green_set_cardinality": 48320,
+              "position": 35,
+              "switch_probability": null,
+              "vocab_size": 96640
+            }
+          ],
+          "green_count": 17,
+          "green_fraction": 0.5,
+          "mean_green_probability_mass": 0.4691001886556692,
+          "mean_green_set_cardinality": 48320,
+          "raw_z": 0.0,
+          "scored_tokens": 34,
+          "status": "ok",
+          "token_ids": [
+            1231,
+            9866,
+            1591,
+            851,
+            1943,
+            1471,
+            741,
+            3144,
+            763,
+            702,
+            275,
+            733,
+            741,
+            848,
+            1079,
+            783,
+            2594,
+            267,
+            275,
+            10676,
+            1471,
+            765,
+            3144,
+            1919,
+            799,
+            277,
+            23935,
+            270,
+            277,
+            33175,
+            277,
+            733,
+            741,
+            949,
+            3144,
+            733
+          ],
+          "variance_sum": 2.350408880923946
+        },
+        "source": "def square_Sum(n):\n    sum = 0\n    for i in range(0,n):\n        sum += (2*i+2)**2\n    return sum\n",
+        "transform_status": null
+      }
+    }
+  },
+  "extraction_success": true,
+  "generated_token_count": 71,
+  "grader_backend": "wasi",
+  "length_limit_reached": false,
+  "mean_green_probability_mass": 0.44272156876341523,
+  "method": "green_red",
+  "model": "infly/OpenCoder-1.5B-Instruct",
+  "model_revision": "6d857a7e2ea67aa49af9deb80bad1eb460246b9d",
+  "pre_bias_entropies": [
+    0.8224096298217773,
+    0.3732585310935974,
+    0.6249663829803467,
+    1.9065874814987183,
+    1.0115270614624023,
+    0.5296616554260254,
+    2.665822982788086,
+    1.3419164419174194,
+    1.171076774597168,
+    0.046717822551727295,
+    0.010865082032978535,
+    0.03202187269926071,
+    0.011403972283005714,
+    0.035618703812360764,
+    0.0056301564909517765,
+    0.03623810037970543,
+    9.248171409126371e-06,
+    0.0073664202354848385,
+    0.6841068267822266,
+    0.0893937274813652,
+    1.1736024618148804,
+    0.24520742893218994,
+    0.0017996872775256634,
+    5.992385194986127e-05,
+    0.03357619419693947,
+    0.00039291070424951613,
+    0.015286337584257126,
+    0.020962100476026535,
+    7.781119347782806e-05,
+    0.00023434592003468424,
+    0.047214895486831665,
+    0.20934732258319855,
+    0.6145394444465637,
+    0.237163707613945,
+    0.021297065541148186,
+    0.7921411991119385,
+    0.23973695933818817,
+    0.06913621723651886,
+    0.003600383410230279,
+    0.0586039163172245,
+    0.2376396358013153,
+    0.003222221974283457,
+    0.5942569971084595,
+    0.00499839847907424,
+    0.16733594238758087,
+    0.0010680058039724827,
+    0.00023907708236947656,
+    0.015470242127776146,
+    0.7312500476837158,
+    0.8802049160003662,
+    2.617799758911133,
+    1.2013866901397705,
+    0.05486331135034561,
+    0.463154673576355,
+    0.2113669514656067,
+    0.033588677644729614,
+    1.862699537014123e-05,
+    0.0022332025691866875,
+    4.717701813206077e-06,
+    0.00047865239321254194,
+    0.46443015336990356,
+    0.7063103318214417,
+    1.0159976482391357,
+    0.006470015738159418,
+    2.102710723876953,
+    0.3654205799102783,
+    0.001821235753595829,
+    2.449423313140869,
+    0.0394408218562603,
+    0.045527104288339615,
+    0.715959370136261
+  ],
+  "prompt_token_ids": [
+    96540,
+    9481,
+    733,
+    6126,
+    1667,
+    743,
+    13617,
+    761,
+    6292,
+    2543,
+    3015,
+    9016,
+    758,
+    11793,
+    1210,
+    273,
+    2812,
+    16765,
+    955,
+    7563,
+    273,
+    96539,
+    733,
+    96540,
+    1357,
+    733,
+    63009,
+    898,
+    13617,
+    3905,
+    285,
+    10187,
+    743,
+    10683,
+    1210,
+    790,
+    1976,
+    758,
+    3144,
+    794,
+    32252,
+    794,
+    1650,
+    787,
+    1994,
+    6339,
+    5638,
+    1104,
+    8694,
+    1210,
+    1312,
+    285,
+    9866,
+    1591,
+    851,
+    733,
+    6126,
+    758,
+    5111,
+    8660,
+    783,
+    1308,
+    54539,
+    13256,
+    761,
+    6292,
+    3015,
+    273,
+    96539,
+    733,
+    96540,
+    873,
+    11772,
+    733
+  ],
+  "protocol": "chat",
+  "seed": 101028700,
+  "source": "def square_Sum(n):\n    sum = 0\n    for i in range(0,n):\n        sum += (2*i+2)**2\n    return sum\n",
+  "stopping_reason": "complete_fence",
+  "strength_mean": 2.0,
+  "strength_std": 0.0,
+  "syntax_valid": true,
+  "task_id": 287,
+  "token_ids": [
+    8953,
+    853,
+    758,
+    8660,
+    848,
+    758,
+    3178,
+    3905,
+    860,
+    14471,
+    323,
+    13256,
+    733,
+    1231,
+    9866,
+    1591,
+    851,
+    1943,
+    1471,
+    741,
+    3144,
+    763,
+    702,
+    275,
+    733,
+    741,
+    848,
+    1079,
+    783,
+    2594,
+    267,
+    275,
+    10676,
+    1471,
+    765,
+    3144,
+    1919,
+    799,
+    277,
+    23935,
+    270,
+    277,
+    33175,
+    277,
+    733,
+    741,
+    949,
+    3144,
+    750,
+    262,
+    3915,
+    758,
+    1210,
+    733,
+    1846,
+    1635,
+    5679,
+    1591,
+    851,
+    267,
+    280,
+    1072,
+    702,
+    1150,
+    9793,
+    285,
+    702,
+    3547,
+    733,
+    14471,
+    20030
+  ],
+  "truncated": false,
+  "watermark_actions": 69
+}

@@ -153,3 +153,15 @@ def strip_comments_and_docstrings(code: str) -> str:
     except SyntaxError as error:
         raise TransformationError(f"Transformation produced invalid Python: {error.msg}") from error
     return transformed
+
+
+def strip_comments(code: str) -> str:
+    """Remove comments while preserving docstrings for the historical attack."""
+    try:
+        ast.parse(code, type_comments=True)
+    except SyntaxError as error:
+        raise TransformationError(f"Input is not valid Python: {error.msg}") from error
+    lines, offsets = _line_offsets(code)
+    transformed = _apply_edits(code, _comment_edits(code, lines, offsets))
+    ast.parse(transformed, type_comments=True)
+    return transformed

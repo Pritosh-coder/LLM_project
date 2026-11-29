@@ -1,0 +1,13 @@
+transformers>=4.48,<5
+sentencepiece>=0.2,<0.3
+datasets>=3.2,<4
+huggingface-hub>=0.27,<1
+accelerate>=1.2,<2
+ruff==0.11.13
+black>=25.1,<26
+PyYAML>=6,<7
+scikit-learn>=1.6,<1.8
+matplotlib>=3.9,<4
+pytest>=8.3,<9
+wasmtime==51.0.0
+pandas>=2,<3

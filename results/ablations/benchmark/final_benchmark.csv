@@ -1,0 +1,9 @@
+method,attack,score,n,n_attempted,failed_transformations,distinct_prompts,transformation_success,grading_coverage,graded_count,functional_correctness,functional_ci95,detector_coverage,mean_score,overall_auroc,coverage_conditioned_auroc,auroc_ci95,threshold,detection_rate,detection_ci95,joint_correct_detection,detection_retention,mean_attack_detection,worst_attack_detection,mean_attack_functional_correctness,worst_attack_functional_correctness,observed_control_fpr
+ablation_correctness,original,raw,40,40,0,40,1.0,1.0,40,0.375,"[0.2, 0.525]",0.7,1.0210041201219724,0.6253125,0.8001152073732719,"[0.52, 0.7340625]",,,,,,,,0.375,0.375,
+ablation_correctness,original,adjusted,40,40,0,40,1.0,1.0,40,0.375,"[0.2, 0.525]",0.7,1.8616149854160864,0.6915625,0.9222350230414746,"[0.5790625, 0.8040625]",,,,,,,,0.375,0.375,
+ablation_detection,original,raw,40,40,0,40,1.0,1.0,40,0.375,"[0.2, 0.525]",0.7,0.95940982052629,0.62125,0.7926267281105991,"[0.5159375, 0.7296875]",,,,,,,,0.375,0.375,
+ablation_detection,original,adjusted,40,40,0,40,1.0,1.0,40,0.375,"[0.2, 0.525]",0.7,1.8072430021650983,0.690625,0.9205069124423964,"[0.5790625, 0.803125]",,,,,,,,0.375,0.375,
+ablation_full,original,raw,40,40,0,40,1.0,1.0,40,0.375,"[0.2, 0.525]",0.7,0.95940982052629,0.62125,0.7926267281105991,"[0.5159375, 0.7296875]",,,,,,,,0.375,0.375,
+ablation_full,original,adjusted,40,40,0,40,1.0,1.0,40,0.375,"[0.2, 0.525]",0.7,1.8072430021650983,0.690625,0.9205069124423964,"[0.5790625, 0.803125]",,,,,,,,0.375,0.375,
+unwatermarked,original,raw,40,40,0,40,1.0,1.0,40,0.425,"[0.25, 0.575]",0.325,4.902763783953801,0.5,0.5,"[0.5, 0.5]",,,,,,,,0.425,0.425,
+unwatermarked,original,adjusted,40,40,0,40,1.0,1.0,40,0.425,"[0.25, 0.575]",0.325,0.026459700497636327,0.5,0.5,"[0.5, 0.5]",,,,,,,,0.425,0.425,

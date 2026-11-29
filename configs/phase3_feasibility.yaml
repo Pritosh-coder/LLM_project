@@ -1,0 +1,25 @@
+checkpoint_archive: /kaggle/input/watermark-checkpoints/watermark_checkpoints.zip
+output: /kaggle/working/phase3_feasibility
+runtime_budget_minutes: 180
+development_tasks: 30
+development_offset: 8
+seeds_per_task: 2
+seed_offset: 31000000
+max_new_tokens: 384
+temperature: 0.8
+context_width: 2
+green_fraction: 0.5
+entropy_threshold: 0.05
+codetracer_switch_threshold: 0.5
+strength_bounds: [0.0, 4.0]
+reward:
+  mode: reliable_adjusted
+  alpha: 0.25
+  beta: 0.5
+  evidence_mode: reliable_adjusted
+  worst_weight: 0.3
+  minimum_evidence: 5
+  reliability_tau: 20
+  coverage_target: 20
+  max_reward_tokens: 192
+  length_penalty: 0.05

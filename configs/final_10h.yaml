@@ -1,0 +1,93 @@
+seed: 42
+max_new_tokens: 384
+temperature: 0.8
+context_width: 2
+green_fraction: 0.5
+entropy_threshold: 0.05
+codetracer_switch_threshold: 0.5
+strength_bounds: [0.0, 4.0]
+minimum_gpu_free_gb: 7
+minimum_disk_free_gb: 5
+default_rollout_seconds: 9.0
+default_control_seconds: 4.0
+default_benchmark_arm_seconds: 9.0
+batch_margin_seconds: 180
+stage_minutes:
+  preflight: 20
+  pilot: 30
+  main: 240
+  ablations: 60
+  calibration: 60
+  benchmark: 120
+  report: 30
+pilot:
+  tasks: 20
+  rounds: 1
+  group_size: 8
+  batch_tasks: 5
+  seed_offset: 41000000
+  updates: 2
+  lr: 0.0001
+  clip: 0.2
+  kl: 0.05
+  grad_clip: 1.0
+  strength_bounds: [0.0, 4.0]
+  selection_every_batches: 4
+  continuation:
+    min_informative_fraction: 0.20
+    min_parameter_change: 0.00000001
+    min_action_change: 0.00000001
+    max_reference_kl: 0.5
+    max_correctness_drop: 0.20
+    max_seconds_per_rollout: 30
+    max_infrastructure_failure_fraction: 0.05
+main:
+  tasks: 100
+  rounds: 2
+  group_size: 8
+  batch_tasks: 5
+  seed_offset: 61000000
+  updates: 2
+  lr: 0.0001
+  clip: 0.2
+  kl: 0.05
+  grad_clip: 1.0
+  strength_bounds: [0.0, 4.0]
+  selection_every_batches: 5
+selection:
+  tasks: 10
+  seed_offset: 71000000
+ablations:
+  tasks: 10
+  rounds: 1
+  group_size: 8
+  batch_tasks: 10
+  seed_offset: 81000000
+  updates: 2
+  lr: 0.0001
+  clip: 0.2
+  kl: 0.05
+  grad_clip: 1.0
+  strength_bounds: [0.0, 4.0]
+  selection_every_batches: 1
+calibration:
+  target_fpr: 0.01
+  minimum_provisional: 100
+  seed_offset: 91000000
+benchmark:
+  min_tasks: 50
+  max_tasks: 100
+  seeds_per_task: 1
+  seed_offset: 101000000
+  include_optional_when_affordable: true
+reward:
+  mode: average_worst
+  evidence_mode: reliable_adjusted
+  alpha: 0.25
+  beta: 0.5
+  worst_weight: 0.3
+  minimum_evidence: 5
+  reliability_tau: 20
+  coverage_target: 20
+  max_reward_tokens: 192
+  length_penalty: 0.05

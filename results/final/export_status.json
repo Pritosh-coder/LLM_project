@@ -1,0 +1,12 @@
+{
+  "checkpoints": {
+    "bytes": 242020,
+    "files": 20,
+    "path": "/kaggle/working/adaptive_grpo_rescue_training/final_checkpoints.zip"
+  },
+  "results": {
+    "bytes": 98678362,
+    "files": 285,
+    "path": "/kaggle/working/adaptive_grpo_rescue_training/final_results.zip"
+  }
+}

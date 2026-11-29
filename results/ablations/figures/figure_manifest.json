@@ -1,0 +1,20 @@
+{
+  "produced": [
+    "grpo_reward_vs_updates",
+    "functional_correctness_training",
+    "detection_robustness_components",
+    "policy_kl",
+    "informative_group_fraction",
+    "matched_budget_ablations",
+    "final_method_comparison",
+    "final_correctness_intervals"
+  ],
+  "skipped_for_missing_data": [
+    "strength_distribution_before_after",
+    "fixed_sweet_tradeoff",
+    "adaptive_vs_fixed_sweet",
+    "raw_adjusted_roc",
+    "detector_score_distributions",
+    "robustness_transformations"
+  ]
+}

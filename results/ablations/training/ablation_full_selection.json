@@ -1,0 +1,26 @@
+[
+  {
+    "action_mode": "mean",
+    "correctness": 0.5,
+    "coverage": 0.6,
+    "cursor": 1,
+    "detectability": 0.30436963801799793,
+    "mean_reward": 0.605981522483924,
+    "n": 10,
+    "policy_sha256": "e300dc3a100ed5ab910ddff25a30d9c6dba7dd37f0f3d73f01d7dfd744ea721a",
+    "robustness": 0.13122672176296896,
+    "selected": true,
+    "validation_task_ids": [
+      569,
+      521,
+      553,
+      512,
+      583,
+      577,
+      526,
+      537,
+      576,
+      579
+    ]
+  }
+]

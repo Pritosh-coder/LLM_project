@@ -1,0 +1,7 @@
+source_checkpoint_archive: /kaggle/input/watermark-checkpoints/watermark_checkpoints.zip
+output: /kaggle/working/phase2_final
+runtime_hours: 11.5
+mbpp_test_tasks: 500
+humaneval_tasks: 164
+humanevalpack_tasks_per_language: 0
+llm_refactoring_tasks: 0

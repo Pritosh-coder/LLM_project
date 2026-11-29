@@ -1,0 +1,13 @@
+checkpoint_archive: /kaggle/input/watermark-checkpoints/watermark_checkpoints.zip
+output: /kaggle/working/phase3_calibration
+runtime_budget_minutes: 360
+seed_offset: 51000000
+max_new_tokens: 384
+temperature: 0.8
+context_width: 2
+green_fraction: 0.5
+entropy_threshold: 0.05
+codetracer_switch_threshold: 0.5
+strength_bounds: [0.0, 4.0]
+fixed_biases: [2.0, 4.0]
+target_fpr: 0.01

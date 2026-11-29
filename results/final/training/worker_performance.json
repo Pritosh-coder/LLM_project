@@ -1,0 +1,26 @@
+{
+  "gpus": [
+    0,
+    1
+  ],
+  "per_gpu": {
+    "0": {
+      "jobs": 120,
+      "jobs_per_second": 0.08391172011154907,
+      "minimum_free_bytes": 8295022592,
+      "peak_memory_bytes": 5262319104,
+      "seconds": 1430.0743667329966
+    },
+    "1": {
+      "jobs": 120,
+      "jobs_per_second": 0.13352508328520973,
+      "minimum_free_bytes": 9572188160,
+      "peak_memory_bytes": 4953912320,
+      "seconds": 898.7075465340085
+    }
+  },
+  "policy_sha256": "5cd29c33c291ede2e0929b9bee0934e9c0886ce4b696e854b54929cdcae8ffd5",
+  "stale_messages": [],
+  "worker_failures": [],
+  "workers": 2
+}

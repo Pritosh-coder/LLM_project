@@ -1,0 +1,8 @@
+{
+  "gpu": "Tesla T4",
+  "model": "infly/OpenCoder-1.5B-Instruct",
+  "precision": "torch.float16",
+  "revision": "6d857a7e2ea67aa49af9deb80bad1eb460246b9d",
+  "tokenizer_sha256": "f5002bd9855c99bb3bc4c795adb9cb778cdcfb9e6b52dc2d097a37e779bf2652",
+  "torch": "2.11.0+cu130"
+}

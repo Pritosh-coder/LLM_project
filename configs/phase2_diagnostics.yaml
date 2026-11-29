@@ -1,0 +1,9 @@
+checkpoint_archive: /kaggle/input/watermark-checkpoints/watermark_checkpoints.zip
+output: /kaggle/working/phase2_diagnostics
+runtime_budget_minutes: 165
+development_tasks: 8
+calibration_prompts: 30
+calibration_manifest: null
+max_tokens:
+  legacy: 256
+  chat: 384
