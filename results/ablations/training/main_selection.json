@@ -1,0 +1,50 @@
+[
+  {
+    "action_mode": "mean",
+    "correctness": 0.5,
+    "coverage": 0.6,
+    "cursor": 2,
+    "detectability": 0.2910294157096344,
+    "mean_reward": 0.605981522483924,
+    "n": 10,
+    "policy_sha256": "cb2e7a56e7b0a4cdc75dc0e5fe467907fede2e36c9cac88cf8d00e3b64b2f2b1",
+    "robustness": 0.13122672176296896,
+    "selected": true,
+    "validation_task_ids": [
+      569,
+      521,
+      553,
+      512,
+      583,
+      577,
+      526,
+      537,
+      576,
+      579
+    ]
+  },
+  {
+    "action_mode": "mean",
+    "correctness": 0.5,
+    "coverage": 0.6,
+    "cursor": 4,
+    "detectability": 0.3068121911724743,
+    "mean_reward": 0.6107418582079353,
+    "n": 10,
+    "policy_sha256": "5cd29c33c291ede2e0929b9bee0934e9c0886ce4b696e854b54929cdcae8ffd5",
+    "robustness": 0.13285600547957155,
+    "selected": true,
+    "validation_task_ids": [
+      569,
+      521,
+      553,
+      512,
+      583,
+      577,
+      526,
+      537,
+      576,
+      579
+    ]
+  }
+]

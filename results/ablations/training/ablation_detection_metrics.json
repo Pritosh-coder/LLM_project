@@ -1,0 +1,62 @@
+[
+  {
+    "action_probe_after": 1.7051371335983276,
+    "action_probe_before": 1.80527663230896,
+    "action_probe_change": 0.10013949871063232,
+    "action_trajectories": 24,
+    "actual_watermark_actions": 5648,
+    "cursor": 1,
+    "detection_reward": 0.36089693243752247,
+    "elapsed_seconds": 271.3151504489997,
+    "eligible_token_fraction": 0.49123808017746295,
+    "functional_correctness": 0.225,
+    "gradient_norm": 2.3590877056121826,
+    "groups": 10,
+    "informative_groups": 3,
+    "infrastructure_failures": 0,
+    "loss": -0.002086244523525238,
+    "optimizer_updates": 6,
+    "parameter_change": 0.005544264800846577,
+    "policy_action_entropy": 1.188518253363479,
+    "policy_sha256": "8cb5bf6e04f34ab59750d0055fd9bbb7a7bf3e69dd488215d86f3e698262613b",
+    "reference_kl": 0.020482040126807988,
+    "reward_mean": 0.2438900662611855,
+    "reward_std": 0.4538957651253625,
+    "robustness_reward": 0.07083228221299116,
+    "rollouts": 80,
+    "rollouts_per_second": 0.29486005432283424,
+    "round": 0,
+    "sampled_strength_mean": 1.889290805972015,
+    "sampled_strength_std": 0.8320965031182508,
+    "sampled_strength_variance": 0.6923845905016212,
+    "stage": "ablation_detection",
+    "steps": 2,
+    "within_group_reward_variance": 0.060291129875494356,
+    "worker_performance": {
+      "gpus": [
+        0,
+        1
+      ],
+      "per_gpu": {
+        "0": {
+          "jobs": 83,
+          "jobs_per_second": 0.09891712484320321,
+          "minimum_free_bytes": 8844476416,
+          "peak_memory_bytes": 5110288384,
+          "seconds": 839.0862566170017
+        },
+        "1": {
+          "jobs": 87,
+          "jobs_per_second": 0.1004107684720443,
+          "minimum_free_bytes": 9307947008,
+          "peak_memory_bytes": 5247991296,
+          "seconds": 866.4409338150017
+        }
+      },
+      "policy_sha256": "32afd45b918d4bbc542b713956a4d9a9dc486fac93f20a1aa06701306ed594e4",
+      "stale_messages": [],
+      "worker_failures": [],
+      "workers": 2
+    }
+  }
+]

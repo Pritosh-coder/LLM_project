@@ -1,0 +1,62 @@
+[
+  {
+    "action_probe_after": 1.7169678211212158,
+    "action_probe_before": 1.80527663230896,
+    "action_probe_change": 0.08830881118774414,
+    "action_trajectories": 16,
+    "actual_watermark_actions": 5648,
+    "cursor": 1,
+    "detection_reward": 0.0,
+    "elapsed_seconds": 570.0807520269991,
+    "eligible_token_fraction": 0.49123808017746295,
+    "functional_correctness": 0.225,
+    "gradient_norm": 2.271907091140747,
+    "groups": 10,
+    "informative_groups": 2,
+    "infrastructure_failures": 0,
+    "loss": -0.0021472200751304626,
+    "optimizer_updates": 6,
+    "parameter_change": 0.005510000046342611,
+    "policy_action_entropy": 1.188518253363479,
+    "policy_sha256": "81ec3b225090900d5b7836f09fa4f6bdf88f759ab551f6b3b9301770e60b4e16",
+    "reference_kl": 0.018063346564304084,
+    "reward_mean": 0.225,
+    "reward_std": 0.4175823272122517,
+    "robustness_reward": 0.0,
+    "rollouts": 80,
+    "rollouts_per_second": 0.1403309964694461,
+    "round": 0,
+    "sampled_strength_mean": 1.889290805972015,
+    "sampled_strength_std": 0.8320965031182508,
+    "sampled_strength_variance": 0.6923845905016212,
+    "stage": "ablation_correctness",
+    "steps": 2,
+    "within_group_reward_variance": 0.046875,
+    "worker_performance": {
+      "gpus": [
+        0,
+        1
+      ],
+      "per_gpu": {
+        "0": {
+          "jobs": 40,
+          "jobs_per_second": 0.07154540882914727,
+          "minimum_free_bytes": 8844476416,
+          "peak_memory_bytes": 5110288384,
+          "seconds": 559.0854906639961
+        },
+        "1": {
+          "jobs": 40,
+          "jobs_per_second": 0.07429158407279297,
+          "minimum_free_bytes": 9310044160,
+          "peak_memory_bytes": 5247991296,
+          "seconds": 538.4189945500002
+        }
+      },
+      "policy_sha256": "32afd45b918d4bbc542b713956a4d9a9dc486fac93f20a1aa06701306ed594e4",
+      "stale_messages": [],
+      "worker_failures": [],
+      "workers": 2
+    }
+  }
+]

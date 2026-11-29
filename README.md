@@ -101,3 +101,22 @@ Reproduce the saved results with the exact cohort and checkpoint manifests in `r
 | Uthith1233 | Watermark generation, robustness transformations, and policy training |
 
 Mentor (guidance and review, not a course member): Adarshpandey31. We thank Zhimeng Guo and the CodeTracer authors for releasing their implementation; cite the [CodeTracer paper](https://proceedings.mlr.press/v306/guo26am.html) and preserve applicable notices. See the [full reference list](docs/references.md).
+
+<!-- ELL8299_ABLATION_START -->
+
+## Matched-budget reward ablation (completed)
+
+All three policies started from the same pilot checkpoint, with 80 rollouts and two additional optimizer updates each. On a fresh 40-problem MBPP test cohort (160 programs including the unwatermarked control), the results were:
+
+| Reward variant | Pass@1 | Clean adjusted AUROC | Mean attack AUROC | Worst attack AUROC | Informative groups | Reward variance |
+|---|---:|---:|---:|---:|---:|---:|
+| Correctness only | 37.5% | 0.6916 | 0.6720 | 0.6591 | 2/10 | 0.0469 |
+| Correctness + detection | 37.5% | 0.6906 | 0.6673 | 0.6519 | 3/10 | 0.0603 |
+| Full robustness-aware | 37.5% | 0.6906 | 0.6673 | 0.6519 | 3/10 | 0.0918 |
+
+The full objective increased within-group reward variance, but did not demonstrate better held-out correctness or absolute detection robustness than the simpler objectives. The benchmark is exploratory; independent FPR calibration remains future work. These results use a separate cohort from the main comparison.
+
+- [Ablation results, cohort manifests and generated records](results/ablations/README.md)
+- [Ablation checkpoints on Hugging Face](https://huggingface.co/uthith/adaptive-sweet-grpo/blob/main/ablations/ablation_evaluation_final_checkpoints.zip)
+
+<!-- ELL8299_ABLATION_END -->
