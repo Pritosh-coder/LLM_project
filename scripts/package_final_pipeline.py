@@ -10,8 +10,9 @@ ROOT=Path(__file__).resolve().parents[1]
 TARGET=ROOT/'outputs/final/final_implementation.zip'
 EXPLICIT=(
     'RESEARCH_PROGRESS.md','FINAL_EXPERIMENTS_README.md','configs/final_10h.yaml',
-    'configs/final_8h.yaml',
+    'KAGGLE_RECOVERY.md','configs/final_8h.yaml',
     'scripts/run_final_experiments.py','scripts/package_final_pipeline.py',
+    'scripts/restore_final_run.py','scripts/gpu_worker_preflight.py',
     'src/code_watermarking/phase3/policy.py',
     'src/code_watermarking/phase3/evaluation.py',
     'src/code_watermarking/phase3/generation.py',

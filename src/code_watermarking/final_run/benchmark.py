@@ -75,7 +75,9 @@ def run(rows,context,old_cfg,old_policy,head,policies,budget,cfg,fingerprint,*,a
                 current_hash=arm_policy_hash(arm,policies)
                 if path.exists():
                     record=json.loads(path.read_text(encoding='utf-8'))
-                    if (record['seed'],record['config_sha256'],record.get('evaluation_policy_sha256'))!=(seed,fingerprint,current_hash):
+                    if (record.get('task_id'),record.get('method'),record['seed'],
+                        record['config_sha256'],record.get('evaluation_policy_sha256'))!=(
+                            row['task_id'],arm,seed,fingerprint,current_hash):
                         raise ValueError(f'Stale benchmark record: {path}')
                     completed+=1;continue
                 estimate=budget.estimate('benchmark_arm',1,cfg['default_benchmark_arm_seconds'])
@@ -112,8 +114,10 @@ def _run_parallel(chosen,context,policies,budget,cfg,fingerprint,arms,cohort,pro
                     current_hash=arm_policy_hash(arm,policies)
                     if path.exists():
                         record=json.loads(path.read_text(encoding='utf-8'))
-                        if (record['seed'],record['config_sha256'],record.get('evaluation_policy_sha256'))!=(
-                            seed,fingerprint,current_hash):raise ValueError(f'Stale benchmark record: {path}')
+                        if (record.get('task_id'),record.get('method'),record['seed'],
+                            record['config_sha256'],record.get('evaluation_policy_sha256'))!=(
+                                row['task_id'],arm,seed,fingerprint,current_hash):
+                            raise ValueError(f'Stale benchmark record: {path}')
                         completed+=1;continue
                     tasks.append((arm,path,current_hash,{'kind':'benchmark',
                         'job_id':f'benchmark:{row["task_id"]}:{rollout}:{arm}',

@@ -26,6 +26,8 @@ def main():
     p.add_argument('--resume',action='store_true')
     p.add_argument('--dry-run',action='store_true')
     p.add_argument('--preflight-only',action='store_true')
+    p.add_argument('--single-gpu',action='store_true',
+                   help='Use one GPU without changing the scientific run fingerprint')
     p.add_argument('--smoke-test',action='store_true')
     p.add_argument('--stage',choices=('pilot','main','ablations','calibration','benchmark','report'))
     args=p.parse_args()
@@ -39,7 +41,8 @@ def main():
                    resume=args.resume,dry_run=args.dry_run,preflight_only=args.preflight_only,
                    stage=args.stage,calibration_path=args.calibration,
                    fpr_validation_path=args.fpr_validation,
-                   preelapsed_seconds=args.preelapsed_seconds)
+                   preelapsed_seconds=args.preelapsed_seconds,
+                   single_gpu=args.single_gpu)
     print(json.dumps(result,indent=2,default=str))
 
 

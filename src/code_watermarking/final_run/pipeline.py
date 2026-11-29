@@ -27,12 +27,22 @@ from .scheduler import Budget
 STAGES=('preflight','pilot','main','ablations','calibration','benchmark','report')
 
 
-def fingerprint(cfg,source,feasible,hours):
+def fingerprint(cfg,source,feasible,hours=None):
+    # Runtime length is operational, not part of the scientific experiment.
     payload={'config':cfg,'model_revision':source['model']['revision'],
              'tokenizer_sha256':source['model']['tokenizer_sha256'],
              'checkpoint_manifest':source['manifest'],
-             'feasibility_sha256':feasible['summary_sha256'],'hours':hours}
+              'feasibility_sha256':feasible['summary_sha256']}
+    if hours is not None:payload['hours']=hours  # Legacy 7.5-hour checkpoint identity.
     return hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
+
+
+def compatible_run_hash(cfg,source,feasible,previous=None):
+    current=fingerprint(cfg,source,feasible)
+    if previous is None or previous==current:return current
+    legacy=fingerprint(cfg,source,feasible,7.5)
+    if previous==legacy:return legacy
+    raise ValueError('Archive, feasibility or scientific configuration changed during resume')
 
 
 def _status(out,key,value,budget,stage_started=None):
@@ -40,9 +50,10 @@ def _status(out,key,value,budget,stage_started=None):
     state=json.loads(path.read_text(encoding='utf-8')) if path.exists() else {
         'stages':{name:{'status':'pending'} for name in STAGES},'runtime_consumed_seconds':0.}
     if stage_started is not None:
-        value['seconds']=budget.stage_prior.get(key,0.)+time.monotonic()-stage_started
+        value['seconds']=getattr(budget,'stage_history',{}).get(key,0.)+time.monotonic()-stage_started
     state['stages'][key]=value
     state['runtime_consumed_seconds']=budget.elapsed()
+    state['runtime_cumulative_seconds']=getattr(budget,'history_seconds',0.)+budget.elapsed()
     state['runtime_remaining_seconds']=budget.remaining()
     state['throughput_seconds_per_unit']=budget.ema
     atomic_json(path,state)
@@ -133,7 +144,7 @@ def _select_final(out,policy,optimizer,run_hash,cfg,*,allow_trained=True):
 
 def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=False,
         dry_run=False,stage=None,calibration_path=None,fpr_validation_path=None,
-        preelapsed_seconds=0.):
+        preelapsed_seconds=0.,single_gpu=False):
     out=Path(out)
     if hours>9.5 or hours<=0:raise ValueError('Use at most 9.5 internal hours')
     if preelapsed_seconds<0:raise ValueError('Preelapsed session time cannot be negative')
@@ -144,8 +155,13 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
     if (resume and not dry_run and not preflight_only and stage is None and existing and
         all(existing['stages'].get(name,{}).get('status') in ('complete','skipped') for name in STAGES)):
         return existing
+    # A fresh Kaggle session has its own wall-clock budget. Prior work remains in stage history.
     budget=Budget(hours*60,cfg['stage_minutes'],hard_minutes=(hours+.5)*60,
-                  consumed=(existing['runtime_consumed_seconds'] if existing else 0.)+preelapsed_seconds)
+                  consumed=preelapsed_seconds)
+    budget.history_seconds=(existing.get('runtime_cumulative_seconds',
+        existing.get('runtime_consumed_seconds',0.)) if existing else 0.)
+    budget.stage_history={name:existing['stages'].get(name,{}).get('seconds',0.)
+                          for name in STAGES} if existing else {}
     if existing and existing.get('config_sha256'):
         initial_hash=hashlib.sha256(json.dumps(cfg,sort_keys=True).encode()).hexdigest()
         if existing['config_sha256']!=initial_hash:raise ValueError('Configuration changed during resume')
@@ -177,7 +193,7 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
                         'runtime_consumed_seconds':0.}
     status['config_sha256']=hashlib.sha256(json.dumps(cfg,sort_keys=True).encode()).hexdigest()
     atomic_json(out/'stage_status.json',status)
-    budget.begin('preflight',status['stages']['preflight'].get('seconds',0.))
+    budget.begin('preflight')
     stage_start=time.monotonic()
     context=None;source=None;feasible=None;run_hash=None;pool=None
     current_stage='preflight'
@@ -186,12 +202,15 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
         cfg=copy.deepcopy(cfg)
         cfg['model_revision']=source['model']['revision']
         cfg['tokenizer_sha256']=source['model']['tokenizer_sha256']
-        run_hash=fingerprint(cfg,source,feasible,hours)
+        run_hash=fingerprint(cfg,source,feasible)
         hash_path=out/'run_fingerprint.json'
-        if hash_path.exists() and json.loads(hash_path.read_text(encoding='utf-8'))['sha256']!=run_hash:
-            raise ValueError('Archive, feasibility or runtime configuration changed during resume')
+        if hash_path.exists():
+            previous=json.loads(hash_path.read_text(encoding='utf-8'))
+            run_hash=compatible_run_hash(cfg,source,feasible,previous['sha256'])
+            # Keep the exact identity in existing policy and rollout files.
         atomic_json(hash_path,{'sha256':run_hash,'feasibility_sha256':feasible['summary_sha256'],
-                              'original_model':source['model']})
+                              'original_model':source['model'],
+                              'identity_version':'legacy_7.5h' if run_hash!=fingerprint(cfg,source,feasible) else 'scientific_v2'})
         import yaml
         (out/'config_resolved.yaml').write_text(yaml.safe_dump(cfg,sort_keys=True),encoding='utf-8')
         old_cfg=copy.deepcopy(source['config']['config'])
@@ -226,7 +245,7 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
                 available=torch.cuda.device_count()
                 requested=cfg.get('dual_gpu',{}).get('gpu_ids',[0,1])
                 gpu_ids=tuple(gpu for gpu in requested if gpu<available)
-                if not cfg.get('dual_gpu',{}).get('enabled',True):gpu_ids=gpu_ids[:1]
+                if single_gpu or not cfg.get('dual_gpu',{}).get('enabled',True):gpu_ids=gpu_ids[:1]
                 previous_probe=out/'training/throughput_probe.json'
                 if previous_probe.exists() and json.loads(previous_probe.read_text(encoding='utf-8')).get('status')!='dual':
                     gpu_ids=gpu_ids[:1]
@@ -262,6 +281,8 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
                 optimizer_updates=0,initialization='zero_linear_strength_policy',
                 model_revision=cfg['model_revision'],tokenizer_sha256=cfg['tokenizer_sha256'])
         else:training.load_policy(initial_path,initial,initial_optimizer,run_hash)
+        # Model loading belongs to setup, leaving the pilot's 25 minutes for probe and rollouts.
+        if cfg.get('worker_mode'):ensure_pool(probe=False)
         _status(out,'preflight',{'status':'complete','model_revision':cfg['model_revision'],
             'dataset_disjoint':True,'wasi_fuel':checked['wasi_fuel']},budget,stage_start)
         if preflight_only:
@@ -275,7 +296,7 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
             test_locked and name in ('pilot','main','ablations','calibration'))
         if wanted('pilot'):
             current_stage='pilot'
-            budget.begin('pilot',(_load_status(out) or status)['stages']['pilot'].get('seconds',0.))
+            budget.begin('pilot')
             started=time.monotonic()
             executor=ensure_pool(probe=True)
             pilot_policy,pilot_optimizer=_policy(width,device,cfg['pilot']['lr'])
@@ -308,7 +329,7 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
         main_failed=False
         if wanted('main'):
             current_stage='main'
-            budget.begin('main',(_load_status(out) or status)['stages']['main'].get('seconds',0.))
+            budget.begin('main')
             started=time.monotonic()
             if pilot_ok and pilot_path.exists():
                 try:
@@ -336,7 +357,7 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
             if path.exists():training_results['main']=json.loads(path.read_text(encoding='utf-8'))
         if wanted('ablations'):
             current_stage='ablations'
-            budget.begin('ablations',(_load_status(out) or status)['stages']['ablations'].get('seconds',0.))
+            budget.begin('ablations')
             started=time.monotonic()
             if pilot_ok and pilot_path.exists() and not main_failed:
                 executor=ensure_pool()
@@ -400,7 +421,7 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
         threshold_result=None
         if wanted('calibration'):
             current_stage='calibration'
-            budget.begin('calibration',(_load_status(out) or status)['stages']['calibration'].get('seconds',0.))
+            budget.begin('calibration')
             started=time.monotonic()
             if calibration_available:
                 executor=ensure_pool()
@@ -438,7 +459,7 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
             policies[f'ablation_{name}']=candidate
         if wanted('benchmark'):
             current_stage='benchmark'
-            budget.begin('benchmark',(_load_status(out) or status)['stages']['benchmark'].get('seconds',0.))
+            budget.begin('benchmark')
             started=time.monotonic()
             executor=ensure_pool()
             heldout=data.heldout_rows(grader,cfg,[*splits['train'],*splits['validation'],*splits['calibration']])
@@ -464,7 +485,7 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
             _status(out,'benchmark',benchmark_result,budget,started)
         if wanted('report'):
             current_stage='report'
-            budget.begin('report',(_load_status(out) or status)['stages']['report'].get('seconds',0.))
+            budget.begin('report')
             started=time.monotonic()
             summary,metrics,records=analysis.analyze(out,threshold_result)
             figures,skipped=report.figures(out,metrics,records,training_results,ablation_results)

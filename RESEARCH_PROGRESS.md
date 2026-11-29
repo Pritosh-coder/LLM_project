@@ -1,5 +1,33 @@
 # Research progress — Phase 2
 
+## Failed final run and recovery implementation (2026-11-29)
+
+- The real final notebook stopped during benchmark worker collection after
+  approximately 1,471 seconds. It reported 10.02 MB results and 0.07 MB
+  checkpoint ZIPs, but those failed-run archives are not present locally.
+  Pilot completion, main training updates, selected policy, and the exact
+  early-transition condition cannot be certified until those ZIPs are restored.
+- The old worker protocol used `job_id` without a request or worker-instance
+  identity. The observed exception is raised for an unexpected or duplicate
+  result, but the old error did not record which response caused it. The
+  corrected protocol tracks request, dispatch, worker, and policy identities,
+  accepts out-of-order results, diagnoses stale messages, and restarts with
+  a fresh queue for bounded single-GPU recovery. Spawned CPU regression
+  tests cover the cross-dispatch failure.
+- Model startup was charged to the pilot allowance; it is now charged to
+  preflight setup. Prior-session elapsed time is not charged again on resume.
+  Runtime hours can change without changing scientific checkpoint identity;
+  exact legacy 7.5-hour fingerprints remain compatible. Pilot safeguard
+  values are now exported for diagnosis. The actual Kaggle cause of reaching
+  the benchmark early is not verified without the failed-run status and metrics.
+- `KAGGLE_RECOVERY.md` supplies exact source assembly, archive restoration,
+  real-GPU worker preflight, and final resume cells. No real GPU recovery run
+  or trained adaptive superiority has been verified locally.
+- Local recovery validation: 163 CPU tests passed, syntax compilation passed,
+  the actual checkpoint/Phase 3 archive dry run passed with 540 feasibility
+  records, and the seven-stage synthetic smoke passed with 18 benchmark
+  records. No local GPU training or inference was performed.
+
 - Audited `watermark_checkpoints.zip` without extracting it. All four checkpoint SHA-256 values and sidecars match. SFT best and latest are identical, epoch 5, complete. GRPO best is cursor 1 / 2 updates; latest is cursor 38 / 76 updates. Best/latest policy cosine similarity is 0.2823 and maximum parameter difference is 0.00431.
 - Historical selector used five validation tasks and strict reward improvement. All nine rewards were 0.6998558006, so best remained at the smoke checkpoint. Historical `trained` evaluation loaded best, leaving latest unevaluated.
 - Confirmed archive metrics: 3,060 rollouts; 1,299 correct; 2,541 zero detection reward; 1,116 correct with zero detection reward; 1,110 correct with zero detection and robustness reward. Original 40-task test metrics match the supplied preliminary table; 39 grading verdicts and 30 independent calibration controls limit inference.

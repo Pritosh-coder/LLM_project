@@ -84,7 +84,7 @@ def test_probe_drops_slow_second_worker(monkeypatch):
         worker_count=2
         failures=[]
         def run_jobs(self,work,**kwargs):return {}
-        def _remove_last(self):self.worker_count=1
+        def single_fallback(self,reason):self.worker_count=1
     class ProbeBudget:
         def estimate(self,*args):return 10.
         def allow(self,*args,**kwargs):return True

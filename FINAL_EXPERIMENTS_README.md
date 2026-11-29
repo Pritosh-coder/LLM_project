@@ -1,5 +1,60 @@
 # Final adaptive SWEET experiment pipeline
 
+## Failed-run recovery (2026-11-29)
+
+The Kaggle run stopped during parallel benchmark collection with
+`WorkerFailure: Unexpected or duplicate worker result`. The previous queue
+protocol matched only `job_id`; it did not carry a dispatch request ID or a
+worker instance ID. Thus a late or duplicate response could be accepted as
+current work or raise this exception. The traceback does not identify the
+specific offending response. The failed-run `final_results.zip` and
+`final_checkpoints.zip` are not available in the local project or Downloads,
+so actual pilot/main update counts and the precise reason for the early
+benchmark transition remain unverified.
+
+The corrected protocol uses unique request and dispatch IDs, worker instance
+IDs, typed control acknowledgements, and policy hashes. It records safely
+identified stale messages, rejects unknown responses, and restarts with a
+fresh single-GPU queue after a bounded failure. A CPU spawned-worker test
+reproduces the prior cross-dispatch error. Worker model loading now belongs
+to setup rather than consuming the 25-minute pilot allocation. Pilot status
+records safeguard measurements. Runtime caps are per Kaggle session;
+scientific checkpoint identity is independent of the chosen hour cap.
+Legacy 7.5-hour checkpoints are accepted only after matching the original
+configuration, model, feasibility archive, and exact legacy fingerprint.
+
+Use the [three-cell recovery notebook](KAGGLE_RECOVERY.md). Restore the two
+failed-run ZIPs together with `scripts/restore_final_run.py`; it verifies each
+member hash and refuses conflicting files. Inspect `stage_status.json`
+before deciding whether to resume. Once held-out benchmark records exist,
+the same run cannot resume training; it can finish benchmarking its frozen
+selected policy. If the pilot was rejected by a genuine safeguard, do not
+override it. A fresh training run needs a new run directory and must not use
+the failed run's held-out outcomes for tuning.
+
+The manual real-GPU gate is:
+
+```sh
+python -u scripts/gpu_worker_preflight.py --config configs/final_8h.yaml \
+  --archive "$CHECKPOINT_SOURCE" --feasibility-dir "$PHASE3_RESULTS" \
+  --output /kaggle/working/gpu_worker_preflight --gpus dual
+```
+
+Use `--gpus single` for one GPU. This gate uses a development task, caps
+generation at 96 tokens, checks a full eight-candidate group, policy
+synchronization, repeated benchmark dispatches, fallback, WASI and exports.
+It does not establish full 384-token Kaggle throughput or final research
+results. Run it manually before the final command. For a current session
+with 7.5, 7, or 6 internal hours available, pass `--hours 7.5`,
+`--hours 7`, or `--hours 6`. Use `--single-gpu` on the final launcher
+when reliability takes priority. Pass `--preelapsed-seconds` only for time
+already spent in the **current** Kaggle session.
+
+Local validation of this recovery source passed 163 CPU tests, Python syntax
+compilation, the real archive dry run (540 Phase 3 records), and the
+seven-stage synthetic smoke (18 records). The real two-GPU path still needs
+the manual Kaggle preflight above.
+
 The verified Phase 3 feasibility archive contains 540/540 records from 30 distinct MBPP validation tasks and two matched seeds. All four predefined feasibility checks passed. Twenty-nine of 30 repeated-task groups had watermark-related reward variation; mean within-task reward variance was 0.096799. On that development cohort, fixed SWEET bias 2 had adjusted AUROC 0.8585 and functional correctness 0.4333. These are exploratory results, not a claim that adaptive SWEET wins.
 
 `scripts/run_final_experiments.py` runs one budgeted Kaggle session. It verifies the original checkpoints and Phase 3 results, loads the pinned frozen model, probes the isolated WASI grader, trains a 20-task/eight-rollout pilot, applies continuation safeguards, trains up to 100 tasks × two rounds × eight rollouts, runs matched ablations, calibrates from independent controls if supplied, benchmarks a seeded MBPP test prefix, then writes statistics, figures and two ZIP exports. It preserves CodeTracer checkpoints and never retrains SFT or the base model.

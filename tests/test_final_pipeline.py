@@ -40,6 +40,22 @@ def test_failed_pilot_does_not_allow_main():
     assert not allowed and not checks['complete']
 
 
+def test_pilot_safeguards_report_measured_values():
+    cfg=yaml.safe_load(CONFIG.read_text())
+    metric={'groups':1,'informative_groups':1,'functional_correctness':.4,
+            'parameter_change':.1,'action_probe_change':.1,'gradient_norm':.1,
+            'reference_kl':.01,'elapsed_seconds':8.,'rollouts':8,
+            'infrastructure_failures':0,'loss':0.,'steps':1}
+    result={'status':'complete','metrics':[metric]}
+    allowed,checks=pilot_passed(result,cfg,.43)
+    assert allowed and checks['measurements']['informative_fraction']==1.
+    assert checks['measurements']['seconds_per_rollout']==1.
+    metric['reference_kl']=1.
+    allowed,checks=pilot_passed(result,cfg,.43)
+    assert not allowed and not checks['kl_controlled']
+    assert checks['measurements']['max_reference_kl']==1.
+
+
 def test_native_detectors_for_final_arms():
     assert native_detector('ablation_full')=='sweet'
     assert native_detector('sweet_trained')=='sweet'

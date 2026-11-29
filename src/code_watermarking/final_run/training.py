@@ -231,7 +231,12 @@ def train(stage,rows,selection,policy,optimizer,context,budget,fingerprint,setti
 
 def pilot_passed(result,cfg,baseline_correctness):
     metrics=result['metrics'];guard=cfg['pilot']['continuation']
-    if result['status']!='complete' or not metrics:return False,{'complete':False}
+    if result['status']!='complete' or not metrics:
+        return False,{'complete':False,'status':result['status'],
+            'completed_batches':result.get('completed_batches',len(metrics)),
+            'target_batches':result.get('target_batches'),
+            'rollouts':result.get('rollouts',sum(x.get('rollouts',0) for x in metrics)),
+            'optimizer_updates':result.get('optimizer_updates',sum(x.get('steps',0) for x in metrics))}
     total_groups=sum(x['groups'] for x in metrics)
     informative=sum(x['informative_groups'] for x in metrics)/max(1,total_groups)
     correct=statistics.mean(x['functional_correctness'] for x in metrics)
@@ -247,4 +252,11 @@ def pilot_passed(result,cfg,baseline_correctness):
                       <=guard['max_seconds_per_rollout'],
         'grader_reliable':sum(x['infrastructure_failures'] for x in metrics)/max(1,sum(x['rollouts'] for x in metrics))
                            <=guard['max_infrastructure_failure_fraction']}
-    return all(checks.values()),checks
+    checks['measurements']={'informative_fraction':informative,
+        'parameter_change':sum(x.get('parameter_change',0.) for x in metrics),
+        'action_probe_change':max(x.get('action_probe_change',0.) for x in metrics),
+        'max_reference_kl':max(x.get('reference_kl',0.) for x in metrics),
+        'functional_correctness':correct,'baseline_correctness':baseline_correctness,
+        'seconds_per_rollout':sum(x['elapsed_seconds'] for x in metrics)/max(1,sum(x['rollouts'] for x in metrics)),
+        'infrastructure_failure_fraction':sum(x['infrastructure_failures'] for x in metrics)/max(1,sum(x['rollouts'] for x in metrics))}
+    return all(value for key,value in checks.items() if key!='measurements'),checks
