@@ -1,0 +1,38 @@
+{
+  "gpu_mode": "dual",
+  "optimizer_steps": 1,
+  "policy_sha256": "0962c7b0fbb5625de970c19018dadb1f08c4846f738edb7cd4f52ab28355b5d9",
+  "status": "passed",
+  "task_id": 602,
+  "wasi_fuel": 5000000000,
+  "worker_performance": {
+    "gpus": [0],
+    "per_gpu": {
+      "0": {
+        "jobs": 9,
+        "jobs_per_second": 0.1509751002403755,
+        "minimum_free_bytes": 10559946752,
+        "peak_memory_bytes": 4547195392,
+        "seconds": 59.6124790489996
+      },
+      "1": {
+        "jobs": 5,
+        "jobs_per_second": 0.19338084309709455,
+        "minimum_free_bytes": 10836770816,
+        "peak_memory_bytes": 4377108992,
+        "seconds": 25.855715178000082
+      }
+    },
+    "policy_sha256": null,
+    "stale_messages": [],
+    "worker_failures": [
+      {
+        "from_workers": 2,
+        "reason": "Intentional GPU smoke fallback",
+        "stage": "runtime",
+        "to_workers": 1
+      }
+    ],
+    "workers": 1
+  }
+}

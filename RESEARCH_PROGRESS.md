@@ -1,5 +1,34 @@
 # Research progress — Phase 2
 
+## Kaggle compatibility validation (2026-11-29)
+
+- Kaggle auto-extracted the final recovery ZIP. The former notebook required
+  the ZIP filename and searched Phase 3 directories globally, colliding
+  with the final overlay's Phase 3 code. The new assembly module accepts
+  extracted datasets and ZIPs, selects base/Phase 2/Phase 3/recovery by role,
+  excludes final recovery from Phase 2/3 discovery, and verifies every
+  recovery manifest file before and after overlay.
+- The prior notebook created an empty WASI runtime directory before
+  `prepare()`, causing the verified-runtime gate to fail. The new notebook
+  reuses the original Kaggle notebook's verified CPython 3.13.15 WASI
+  runtime when present, checks the pinned SHA-256 marker, unique
+  `python.wasm`, and `lib`, and runs the grader probe before GPU smoke.
+  A fresh runtime is prepared only into a nonexistent or safely removed
+  empty directory. Sandbox constraints are unchanged.
+- User-provided real Kaggle validation: PyTorch 2.11.0+cu130, CUDA 13.0,
+  two Tesla T4s, WASI Ready, canonical/isolation/negative probes passed,
+  and the dual-GPU development-task smoke passed with one optimizer update.
+  The final one-GPU report state resulted from an intentional fallback
+  validation. See [saved report](docs/validation/kaggle_dual_gpu_preflight_2026-11-29.json).
+  Full main training, held-out benchmark, and superiority remain unverified.
+- The current reproducible notebook uses a fresh six-hour internal budget
+  with elapsed setup and preflight time charged once. Its scheduler deadline
+  is not a guaranteed hard process timeout.
+- Current compatibility validation: 179 CPU tests passed, including extracted
+  dataset, overlay precedence, runtime verification, notebook gating, and
+  six-hour accounting regressions. Python syntax compilation passed. No
+  additional GPU experiment was run locally.
+
 ## Failed final run and recovery implementation (2026-11-29)
 
 - The real final notebook stopped during benchmark worker collection after
@@ -21,8 +50,8 @@
   values are now exported for diagnosis. The actual Kaggle cause of reaching
   the benchmark early is not verified without the failed-run status and metrics.
 - `KAGGLE_RECOVERY.md` supplies exact source assembly, archive restoration,
-  real-GPU worker preflight, and final resume cells. No real GPU recovery run
-  or trained adaptive superiority has been verified locally.
+  real-GPU worker preflight, and final resume cells. No full GPU recovery
+  training run or trained adaptive superiority has been verified.
 - Local recovery validation: 163 CPU tests passed, syntax compilation passed,
   the actual checkpoint/Phase 3 archive dry run passed with 540 feasibility
   records, and the seven-stage synthetic smoke passed with 18 benchmark
@@ -51,14 +80,14 @@
 - Added a unified Kaggle controller with a 9.5-hour internal budget, protected calibration/final-evaluation/report reserve, measured throughput estimates, resumable per-batch and per-record artifacts, and explicit failed/skipped/partial stages. It reuses the frozen OpenCoder, keyed SWEET generation, Phase 3 reward, safe WASI grader and historical CodeTracer checkpoint.
 - Pilot continuation checks require finite optimization, informative groups, changed parameters and sampled actions, controlled KL, retained correctness, reliable grading and sufficient throughput. Main training continues from the pilot latest policy only if these checks pass; otherwise the controller proceeds to baseline and detector evaluation.
 - Independent calibration requires disjoint external cohorts of at least 300 prompts each for a verified 1% FPR claim. Without them, the run reports provisional or unavailable thresholds and still performs held-out AUROC analysis. Final test selection is a seeded prefix determined before outcomes are observed.
-- Implemented prompt-clustered bootstrap comparisons, paired correctness/detection analysis, four-attack robustness tables, publication figure exports and separate hashed results/policy-checkpoint ZIPs. Local CPU tests and synthetic smoke cover the code paths; no real Phase 3 training or final GPU benchmark has been run by Codex. Kaggle runtime behavior remains unverified.
+- Implemented prompt-clustered bootstrap comparisons, paired correctness/detection analysis, four-attack robustness tables, publication figure exports and separate hashed results/policy-checkpoint ZIPs. Local CPU tests and synthetic smoke cover the code paths; no real Phase 3 training or final GPU benchmark has been run by Codex. Full final Kaggle runtime behavior remained unverified at that stage; a later real-GPU smoke passed as recorded above.
 - Final local validation: 144 CPU tests passed, no failures; compileall passed; the master dry run verified the original checkpoint and Phase 3 archives without model loading; the end-to-end mocked seven-stage smoke passed with 18 synthetic held-out records, selected policy checkpoint, 13 figures and both ZIP exports. Exact Kaggle setup and run cells are in `FINAL_EXPERIMENTS_README.md`.
 
 ## Eight-hour dual-GPU preparation (2026-11-29)
 
 - Audited the final pipeline: original loading, GRPO rollout generation, detector rescoring, and benchmark generation all used one selected CUDA device. Generation already used KV cache and inference mode. The new worker path keeps one frozen OpenCoder replica per T4 using CUDA-safe spawn, distributes four of eight candidates to each worker, reassembles complete groups, and centrally updates the lightweight policy. Hashed policy snapshots and trajectory hashes reject stale actions; deterministic IDs and seeds persist across fallback and resume.
 - Added a pilot throughput comparison of four development generations on one GPU versus four on two GPUs after warmup. Startup or runtime failure and speedup below 1.10× trigger a single-GPU fallback. Per-GPU throughput, memory and worker failures are exported. Detector model forwards and robustness transformations are cached within each persistent worker.
-- Added `final_8h.yaml` with 7.5-hour internal and eight-hour hard limits. The final benchmark and export remain protected, and unsupported independent calibration is skipped. Real T4 speedup and full Kaggle compatibility require the manual run.
+- Added `final_8h.yaml` with 7.5-hour internal and eight-hour hard limits. The final benchmark and export remain protected, and unsupported independent calibration is skipped. Real T4 speedup and full-run compatibility remain unverified; a later dual-GPU smoke passed as recorded above.
 - Local validation of the eight-hour source: 149 CPU tests passed, compileall passed, checkpoint/feasibility dry run passed without model loading, and the mocked seven-stage smoke completed with 18 held-out records. The implementation ZIP was rebuilt with the worker, scheduler, cache, configuration, tests, and notebook changes.
 
 ## Consolidated source release (2026-11-29)

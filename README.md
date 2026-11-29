@@ -22,6 +22,7 @@ Mentor (guidance and review, not a course member): Adarshpandey31
 - **Adaptive SWEET:** a lightweight policy chooses bounded watermark strength from the frozen hidden state, entropy, original green mass, and generation position. Keyed green sets and entropy gating stay fixed. Sampled-action log probabilities, clipped GRPO ratios, and reference KL are recorded. The proposed correctness-gated reward combines bounded adjusted detection evidence with the mean and worst-case evidence after Ruff, Black, comment removal, and variable renaming. Functional and grading-infrastructure failures are separated.
 - **Completed feasibility:** 540 programs from 30 distinct non-test development tasks and two matched seeds passed the four predefined feasibility checks. Twenty-nine of 30 groups had watermark-informative reward variation. Fixed SWEET bias 2 achieved adjusted AUROC about 0.859 and functional correctness about 43.3% on that exploratory cohort; initial adaptive SWEET achieved about 0.821 and 41.7%. These results do **not** show trained adaptive SWEET outperforming fixed SWEET. See [research progress](RESEARCH_PROGRESS.md) and the lightweight summaries under `results/metrics/`.
 - **Pending:** the final adaptive SWEET pilot, main GRPO run, matched ablations, independent calibration, and held-out benchmark are prepared but have not been verified on Kaggle. No verified 1% false-positive-rate claim is made from the earlier 30 controls. HumanEvalPack multilingual functional grading remains incomplete.
+- **Kaggle preflight:** the WASI isolation probe and two-Tesla-T4 worker smoke test passed. The smoke completed one policy optimizer update and an intentional two-to-one-GPU fallback. Full training and held-out results remain pending. See the [saved preflight report](docs/validation/kaggle_dual_gpu_preflight_2026-11-29.json).
 
 ## Repository layout
 
@@ -50,15 +51,16 @@ For Kaggle inference and WASI grading, install `requirements-kaggle.txt` in the 
 
 ## Kaggle final experiment
 
-The current [eight-hour runbook](FINAL_EXPERIMENTS_README.md) contains three copy-paste notebook cells. Use a Tesla T4 × 2 accelerator, the complete source ZIP, the original checkpoint output (or its archive), and the verified Phase 3 feasibility output. The final launcher is:
+Use the [three-cell recovery notebook](Kaggle_Final_Recovery.ipynb) and [recovery guide](KAGGLE_RECOVERY.md). They support extracted datasets or ZIPs, select Phase 2/3 overlays by role, verify the recovery manifest, and reuse a verified WASI runtime. The current recovery setting is a six-hour internal session budget on two Tesla T4s; the launcher is:
 
 ```sh
 python scripts/run_final_experiments.py --config configs/final_8h.yaml \
   --archive "$CHECKPOINT_SOURCE" --feasibility-dir "$PHASE3_RESULTS" \
-  --hours 7.5 --output /kaggle/working/final_experiments --resume
+  --hours 6 --preelapsed-seconds "$SESSION_SETUP_SECONDS" \
+  --output /kaggle/working/final_experiments_fresh
 ```
 
-The internal limit is 7.5 hours with a 30-minute hard safety margin. Persistent spawned workers normally hold one frozen OpenCoder replica per GPU and distribute GRPO candidates and matched benchmark tasks. The central CPU optimizer synchronizes a hashed policy snapshot before later rollouts. A pilot probe compares one versus two GPUs and falls back to one if startup fails or measured speedup is inadequate. The scheduler protects final evaluation and export time, reduces training work when necessary, and marks partial stages honestly. Independent calibration runs only with disjoint non-test calibration and false-positive validation manifests.
+The hour limit is configurable (6, 7, or 7.5 hours). The notebook passes elapsed setup and preflight time from the current Kaggle session. Persistent workers normally hold one frozen OpenCoder replica per GPU. The CPU optimizer synchronizes the policy snapshot, and the throughput probe can fall back to one GPU. The scheduler protects evaluation and export time, but is not a guaranteed hard process timeout. Independent calibration runs only with disjoint non-test calibration and false-positive validation manifests.
 
 The original 2.641 GB checkpoint archive, frozen model weights, large rollouts, and final outputs are deliberately excluded from Git. Read [checkpoints/README.md](checkpoints/README.md) and [data/README.md](data/README.md) for restoration and provenance. Keep immutable model/tokenizer revisions, dataset splits, seeds, watermark key identifier, grader version, configuration hash, and artifact hashes with each experiment. See [reproducibility](docs/reproducibility.md), [Phase 2](PHASE2_README.md), [Phase 3](PHASE3_README.md), and [research progress](RESEARCH_PROGRESS.md).
 

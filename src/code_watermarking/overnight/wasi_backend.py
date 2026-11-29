@@ -31,20 +31,47 @@ def digest(path):
 
 
 def locate_runtime(root):
-    if not (root / '.verified_archive').is_file() or (root / '.verified_archive').read_text().strip() != RUNTIME_SHA:
+    root = Path(root)
+    if root.is_symlink():
+        raise RuntimeError('WASI runtime symlink is not allowed')
+    marker = root / '.verified_archive'
+    if marker.is_symlink() or not marker.is_file() or marker.read_text().strip() != RUNTIME_SHA:
         raise RuntimeError('Missing verified WASI runtime; run --prepare first')
     matches = list(root.rglob('python.wasm'))
     if len(matches) != 1:
         raise RuntimeError(f'Expected one python.wasm, found {len(matches)}')
     wasm = matches[0]
-    if not (wasm.parent / 'lib').is_dir():
+    if wasm.is_symlink() or (wasm.parent / 'lib').is_symlink() or not (wasm.parent / 'lib').is_dir():
         raise RuntimeError('Unexpected CPython WASI release layout')
     return wasm
+
+
+def find_verified_runtime(inputs, override=None):
+    """Select a verified attached runtime, preferring the original notebook output."""
+    if override is not None:
+        selected = Path(override)
+        locate_runtime(selected)
+        return selected.resolve()
+    candidates = sorted({marker.parent.resolve() for marker in Path(inputs).rglob('.verified_archive')})
+    valid = []
+    for candidate in candidates:
+        locate_runtime(candidate)  # Invalid attached markers fail closed.
+        valid.append(candidate)
+    preferred = [path for path in valid if 'notebookf71f7cba1b' in str(path).lower()]
+    selected = preferred if preferred else valid
+    if len(selected) > 1:
+        raise RuntimeError(f'Ambiguous verified WASI runtimes: {selected}')
+    return selected[0] if selected else None
 
 
 def prepare():
     root = runtime_path()
     root.parent.mkdir(parents=True, exist_ok=True)
+    if root.is_symlink():
+        raise RuntimeError('WASI runtime symlink is not allowed')
+    if root.exists() and root.is_dir() and not any(root.iterdir()):
+        # Remove only an empty directory. A nonempty unverified tree is never replaced.
+        root.rmdir()
     if not root.exists():
         with tempfile.TemporaryDirectory(dir=root.parent, prefix='wm-wasi-install-') as tmp:
             tmp = Path(tmp)
@@ -69,6 +96,7 @@ def prepare():
     engine, module = load_module(wasm)
     print('WASI runtime ready:', wasm, flush=True)
     print('CPython archive SHA256:', RUNTIME_SHA, flush=True)
+    return wasm
 
 
 def load_module(wasm):
