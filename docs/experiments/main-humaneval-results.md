@@ -131,7 +131,16 @@ Source: `results/main/setting_summary.json` (`scripts/main_experiment/analyze_se
 
 Qwen uses its chat template with the function header pre-filled in the assistant turn. Raw completion understated Qwen (12/32 vs 19/32 on validation). Only the unwatermarked and Green-Red δ=2 arms finished before the deadline. Detection here is key-only (`scripts/main_experiment/keyonly_check.py`).
 
-QWEN_TABLE
+| Model | Arm | Pass@1 | Syntax-error rate | Mean z (key only) | AUROC clean (key only) | TPR @ cal. 1% cut |
+|---|---|---|---|---|---|---|
+| Qwen2.5-Coder-1.5B | Unwatermarked | 53.8% | 0.8% | – | – | – |
+| Qwen2.5-Coder-1.5B | Green-Red δ=2 | 51.5% (p=0.74) | 0.8% | 0.58 | 0.751 | 0.18 (FPR 0.03) |
+| Qwen2.5-Coder-1.5B | Human | 100.0% | 0.0% | – | – | – |
+| OpenCoder-1.5B (same detector) | Unwatermarked | 59.1% | 0.0% | – | – | – |
+| OpenCoder-1.5B (same detector) | Green-Red δ=2 | 53.8% (p=0.32) | 0.0% | 0.81 | 0.746 | 0.21 (FPR 0.03) |
+| OpenCoder-1.5B (same detector) | Human | 100.0% | 0.0% | – | – | – |
+
+These results are on the test split (132 tasks). Negatives are unwatermarked and human code, scored without attacks. p = exact McNemar test against unwatermarked.
 
 ## 9. Implemented but not run before the deadline
 
@@ -151,7 +160,8 @@ Expected runtime on the M4 is about 12 h.
 3. **At matched Pass@1 (53.8%),** SWEET + unigram δ3 + EWD beats Green-Red δ2 + EWD on clean (+0.067) and all-attack (+0.101) AUROC.
 4. **Restricting the watermark to attack-invariant tokens hurts** (AUROC 0.66–0.68). Too few high-entropy tokens remain. This is a negative result.
 5. **Robust detection of short code after combined attacks is still hard.** The best TPR @ 1% FPR is 0.106.
-6. **Model-free detection doesn't benefit.** With the key-only detector the context-free variant is no better than Green-Red. The improvements in findings 1–3 need the model and the prompt at detection time (section 7).
+6. **The Green-Red baseline replicates on a second model.** On Qwen2.5-Coder-1.5B, key-only Green-Red δ=2 reaches AUROC 0.751 (OpenCoder: 0.746). Its Pass@1 cost is not significant (−2.3 points, p = 0.74; section 8).
+7. **Model-free detection doesn't benefit.** With the key-only detector the context-free variant is no better than Green-Red. The improvements in findings 1–3 need the model and the prompt at detection time (section 7).
 
 ## Limitations
 
