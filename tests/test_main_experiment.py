@@ -92,3 +92,99 @@ def test_sandbox_blocks_network_files_and_infinite_loops():
         "cpu_limit", "timeout", "killed"}
     assert not run_python_check("import sys; sys.exit(0)")["passed"]
     assert not run_python_check("import subprocess; subprocess.run(['true'])")["passed"]
+
+
+# --- Second model / MBPP / LLM-paraphrase extensions -------------------------------
+
+
+def test_green_mask_packed_cache_is_exact():
+    from common import GAMMA, KEY
+    green_mask.cache_clear()
+    first = green_mask((11,), 5000).copy()
+    green_mask.cache_clear()  # force the bit-packed path
+    second = green_mask((11,), 5000)
+    assert np.array_equal(first, second)
+    assert set(np.flatnonzero(second)) == set(green_tokens((11,), 5000, key=KEY, fraction=GAMMA))
+
+
+MBPP_ROW = {
+    "task_id": 7,
+    "text": "Write a function to add two numbers.",
+    "code": "import math\ndef helper(x):\n  return x\ndef add_nums(a, b):\n  return helper(a) + b",
+    "test_list": ["assert add_nums(1, 2) == 3", "assert add_nums(0, 0) == 0"],
+    "test_setup_code": "",
+}
+
+
+def test_mbpp_row_builds_a_gradable_humaneval_task():
+    from common import mbpp_row
+    row = mbpp_row(MBPP_ROW)
+    assert row["task_id"] == "Mbpp/7" and row["entry_point"] == "add_nums"
+    assert row["prompt"].startswith("import math\n")  # helpers and imports stay in the prompt
+    assert "def add_nums(a, b):\n" in row["prompt"] and ">>> assert add_nums(1, 2) == 3" in row["prompt"]
+    assert row["canonical_solution"] == "    return helper(a) + b\n"  # re-indented by ruff
+    program = humaneval_program(row["prompt"], row["canonical_solution"], row["test"],
+                                row["entry_point"])
+    assert run_python_check(program)["passed"]
+    stub = humaneval_program(row["prompt"], "    return None\n", row["test"], row["entry_point"])
+    assert not run_python_check(stub)["passed"]
+
+
+def test_mbpp_row_rejects_ambiguous_entry_points():
+    from common import mbpp_row
+    assert mbpp_row({**MBPP_ROW, "test_list": ["assert helper(add_nums(1, 2)) == 3"]}) is None
+
+
+def test_tail_offset_stops_at_fence_or_module_level():
+    from common import tail_offset
+    assert tail_offset("    return 1\n```\nExplanation") == len("    return 1\n")
+    assert tail_offset("    return 1\n\nprint(f())\n") == len("    return 1\n\n")
+    assert tail_offset("    x = 1\n    return x") is None
+
+
+def test_trim_tail_keeps_whole_tokens_before_the_fence():
+    from common import trim_tail
+    pieces = ["    return", " 1", "\n", "```", "\nmore"]
+    tokens = list(range(len(pieces)))
+    decode = lambda ids: "".join(pieces[i] for i in ids)  # noqa: E731
+    assert decode(trim_tail(tokens, decode)) == "    return 1\n"
+
+
+def test_batch_processor_matches_single_row_processor():
+    import torch
+    from generate import BatchWatermarkProcessor, WatermarkProcessor
+    torch.manual_seed(0)
+    vocab, batch, width = 4000, 3, 5
+    ids = torch.randint(0, vocab, (batch, width + 2))
+    scores = torch.randn(batch, vocab) * 3
+    for threshold, unigram in [(None, False), (0.6, False), (0.6, True)]:
+        batched = BatchWatermarkProcessor(width, batch, 2.0, threshold, unigram=unigram)
+        out = batched(ids, scores.clone())
+        for row in range(batch):
+            single = WatermarkProcessor(width, 2.0, threshold, unigram=unigram)
+            assert torch.equal(single(ids[row : row + 1], scores[row : row + 1].clone())[0],
+                               out[row])
+            assert abs(single.entropies[0] - batched.entropies[row][0]) < 1e-9
+
+
+def test_fast_entropy_matches_reference():
+    import torch
+    from generate import fast_entropy
+    from code_watermarking.watermark.generation import logit_entropy
+    logits = torch.randn(5000) * 4
+    logits[:10] = -float("inf")
+    assert abs(fast_entropy(logits) - logit_entropy(logits.tolist())) < 1e-9
+
+
+def test_paraphrase_extract_body_moves_imports_and_helpers_inside():
+    from paraphrase import extract_body
+    answer = ("Here you go:\n```python\nimport math\n\ndef _sq(v):\n    return v * v\n\n"
+              "def norm(a, b):\n    \"\"\"Doc.\"\"\"\n    total = _sq(a) + _sq(b)\n"
+              "    return math.sqrt(total)\n\nprint(norm(3, 4))\n```")
+    body = extract_body(answer, "norm")
+    namespace = {}
+    exec("def norm(a, b):\n" + body, namespace)  # noqa: S102 - test-only, fixed input
+    assert namespace["norm"](3, 4) == 5.0
+    assert "print(" not in body and '"""Doc."""' not in body
+    assert extract_body("no code here", "norm") is None
+    assert extract_body("```python\ndef other():\n    pass\n```", "norm") is None

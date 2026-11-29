@@ -22,7 +22,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_humaneval_rows, read_jsonl, split_tasks  # noqa: E402
+from common import RESULTS_DIR, load_humaneval_rows, read_jsonl, split_tasks  # noqa: E402
 
 from code_watermarking.evaluation.statistics import (  # noqa: E402
     auroc_bootstrap, exact_mcnemar, null_diagnostics, wilson_interval,
@@ -86,8 +86,8 @@ def pass_list(table, source, tasks, attack="identity"):
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--scores", type=Path, default=Path("results/main/scores.jsonl"))
-    parser.add_argument("--out", type=Path, default=Path("results/main"))
+    parser.add_argument("--scores", type=Path, default=RESULTS_DIR / "scores.jsonl")
+    parser.add_argument("--out", type=Path, default=RESULTS_DIR)
     args = parser.parse_args()
 
     table = index(read_jsonl(args.scores))

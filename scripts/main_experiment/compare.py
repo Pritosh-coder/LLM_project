@@ -12,7 +12,7 @@ import numpy as np
 from sklearn.metrics import roc_auc_score, roc_curve
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_humaneval_rows, read_jsonl, split_tasks  # noqa: E402
+from common import RESULTS_DIR, load_humaneval_rows, read_jsonl, split_tasks  # noqa: E402
 
 ARMS = {
     "GR d2 / original": ("green_red_d2", "green_red@10"),
@@ -36,7 +36,7 @@ FLOOR = -99.0
 
 
 def main():
-    records = read_jsonl(Path(sys.argv[1] if len(sys.argv) > 1 else "results/main/all_scores.jsonl"))
+    records = read_jsonl(Path(sys.argv[1]) if len(sys.argv) > 1 else RESULTS_DIR / "all_scores.jsonl")
     table = defaultdict(dict)
     for r in records:
         z = None if r.get("status") != "ok" or not r.get("scores") else r["scores"]
@@ -78,7 +78,7 @@ def main():
             p = 2 * min(np.mean(np.array(diffs) <= 0), np.mean(np.array(diffs) >= 0))
             out["paired"].append({"a": a_arm, "b": b_arm, "attack": attack, "diff": point,
                                   "ci95": (diffs[50], diffs[1949]), "p": float(min(1.0, p))})
-    Path("results/main/comparisons.json").write_text(json.dumps(out, indent=2))
+    (RESULTS_DIR / "comparisons.json").write_text(json.dumps(out, indent=2))
     print("TPR @ 1% FPR (empirical, test; negatives = unwatermarked + human)")
     print("| Arm / detector | " + " | ".join(ATTACKS) + " |")
     for arm, row in out["tpr_at_1pct_fpr"].items():

@@ -26,6 +26,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import (  # noqa: E402
+    RESULTS_DIR, model_prompt,
     CONTEXT_WIDTH, GAMMA, KEY, MASK_CACHE, MODEL_ID, REVISION, UNIGRAM_CONTEXT, append_jsonl,
     green_mask,
     load_humaneval_rows, read_jsonl,
@@ -161,17 +162,36 @@ def gate_name(gate):
 _CALLS = {"n": 0}
 
 
-def score_text(code, prompt_ids, model, tokenizer, device, vocab_size, masks):
+PROMPT_FREE_PREFIX = "\n"  # detector sees only the code, not the task prompt
+
+
+def prompt_free_scores(ids, model, tokenizer, device, vocab_size):
+    """EWD with entropies replayed on the code alone (no task prompt).
+
+    Still needs the model, but not the prompt the code was generated from.
+    """
+    prefix = tokenizer(PROMPT_FREE_PREFIX, add_special_tokens=False)["input_ids"]
+    trace = fast_trace(model, prefix, ids, device)
+    scores = {}
+    for unigram in (False, True):
+        n, z = general_score_n(ids, trace, vocab_size, unigram=unigram, eligible=None,
+                               gate="ewd")
+        for m in MIN_TOKENS:
+            scores[f"{'uni-all-' if unigram else ''}ewd-np@{m}"] = z if n >= m else None
+    return scores
+
+
+def score_text(code, prompt_ids, model, tokenizer, device, vocab_size, masks, lite=False):
     ids = tokenizer(code, add_special_tokens=False)["input_ids"]
     if len(ids) <= CONTEXT_WIDTH:
         return {"n_tokens": len(ids), "scores": None}
     trace = fast_trace(model, prompt_ids, ids, device)
-    scores = {}
+    scores = prompt_free_scores(ids, model, tokenizer, device, vocab_size) if lite else {}
     # Generalized family: context {ctx, uni} x mask x gate, computed once.
     for unigram in (False, True):
-        for mask_name in ("all", "nonsyntax", "invariant"):
+        for mask_name in ("all",) if lite else ("all", "nonsyntax", "invariant"):
             eligible = None if mask_name == "all" else masks[mask_name]
-            for gate in VARIANT_GATES:
+            for gate in (None, 0.6, "ewd") if lite else VARIANT_GATES:
                 n, z = general_score_n(ids, trace, vocab_size, unigram=unigram,
                                        eligible=eligible, gate=gate)
                 for m in MIN_TOKENS:
@@ -180,7 +200,7 @@ def score_text(code, prompt_ids, model, tokenizer, device, vocab_size, masks):
     # Baseline names are aliases of the generalized scorer (verified below).
     for m in MIN_TOKENS:
         scores[f"green_red@{m}"] = scores[f"ctx-all-none@{m}"]
-        for tau in SWEET_THRESHOLDS:
+        for tau in (0.6,) if lite else SWEET_THRESHOLDS:
             scores[f"sweet{tau:g}@{m}"] = scores[f"ctx-all-t{tau:g}@{m}"]
         scores[f"ewd@{m}"] = scores[f"ctx-all-ewd@{m}"]
     # Every 20th record: cross-check against the repo's reference detectors.
@@ -209,8 +229,15 @@ def main() -> None:
     parser.add_argument("--files", nargs="*", type=Path, default=[])
     parser.add_argument("--human", action="store_true", help="also score canonical solutions")
     parser.add_argument("--attacks", nargs="*", default=list(ATTACKS))
-    parser.add_argument("--out", type=Path, default=Path("results/main/scores.jsonl"))
+    parser.add_argument("--out", type=Path, default=RESULTS_DIR / "scores.jsonl")
     parser.add_argument("--device", default="mps")
+    parser.add_argument("--label-attack", default=None,
+                        help="files hold already-attacked code (e.g. llm_paraphrase): score "
+                             "them as this attack, with no further transformation")
+    parser.add_argument("--prompt-free-only", action="store_true",
+                        help="only add the prompt-free EWD scores (merged by analyze_setting)")
+    parser.add_argument("--lite", action="store_true",
+                        help="only the all-token mask and gates none/0.6/ewd (new settings)")
     args = parser.parse_args()
 
     rows = load_humaneval_rows()
@@ -223,31 +250,44 @@ def main() -> None:
             samples.append({"source": "human", "task_id": task_id,
                             "code": row["canonical_solution"]})
 
+    if args.label_attack:
+        args.attacks = ["identity"]
     done = {(r["source"], r["task_id"], r["attack"]) for r in read_jsonl(args.out)}
     model, tokenizer = load_model(MODEL_ID, revision=REVISION, dtype="float16", device=args.device)
     vocab_size = model.get_output_embeddings().weight.shape[0]
-    masks = build_masks(tokenizer, vocab_size, MASK_CACHE)
+    masks = None if args.lite or args.prompt_free_only else build_masks(tokenizer, vocab_size, MASK_CACHE)
     pool = ThreadPoolExecutor(6)
 
     for sample in samples:
         row = rows[sample["task_id"]]
         prompt = row["prompt"]
-        prompt_ids = tokenizer(prompt)["input_ids"]
+        prompt_ids = tokenizer(model_prompt(row, tokenizer))["input_ids"]
         seed = int(sample["task_id"].split("/")[1])
         pending = []
         for attack in args.attacks:
-            key = (sample["source"], sample["task_id"], attack)
+            label = args.label_attack or attack
+            key = (sample["source"], sample["task_id"], label)
             if key in done:
                 continue
-            record = {"source": sample["source"], "task_id": sample["task_id"], "attack": attack}
+            record = {"source": sample["source"], "task_id": sample["task_id"], "attack": label}
+            if sample["code"] is None:
+                append_jsonl(args.out, {**record, "status": "failed", "error": "unparseable"})
+                continue
             try:
                 code = transform(sample["code"], attack, prompt, seed)
             except (TransformationError, ValueError, SyntaxError) as error:
                 append_jsonl(args.out, {**record, "status": "failed", "error": str(error)[:200]})
                 continue
+            if args.prompt_free_only:
+                ids = tokenizer(code, add_special_tokens=False)["input_ids"]
+                with torch.inference_mode():
+                    extra = (prompt_free_scores(ids, model, tokenizer, args.device, vocab_size)
+                             if len(ids) > CONTEXT_WIDTH else None)
+                append_jsonl(args.out, {**record, "status": "ok", "scores": extra})
+                continue
             with torch.inference_mode():
                 scored = score_text(code, prompt_ids, model, tokenizer, args.device,
-                                    vocab_size, masks)
+                                    vocab_size, masks, lite=args.lite)
             program = humaneval_program(prompt, code, row["test"], row["entry_point"])
             record.update(
                 status="ok", changed=code != sample["code"], code=code,
