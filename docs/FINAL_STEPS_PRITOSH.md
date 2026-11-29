@@ -60,7 +60,7 @@ Headline numbers (test set, 132 tasks):
 | Best configuration, AUROC | 0.902 clean, 0.805 after renaming, 0.714 after all three attacks |
 | Best configuration, Pass@1 | 53.8% (unwatermarked: 59.1%; drop not significant) |
 | EWD vs original detector | +0.31 AUROC for SWEET, +0.09 for Green-Red (p < 0.001) |
-| Context-free vs context-seeded (δ=3) | +0.094 AUROC after renaming (p = 0.002), +0.095 after all three (p = 0.003) |
+| Context-free vs context-seeded (δ=3) | +0.094 AUROC after renaming (p < 0.01), +0.095 after all three (p < 0.001); see section 4 |
 | Syntax-error rate | 0% for every arm except SWEET δ=3 (1.5%) |
 | Qwen2.5-Coder, Green-Red δ=2 (key only) | AUROC 0.751; Pass@1 51.5% vs 53.8% (p = 0.74) |
 
