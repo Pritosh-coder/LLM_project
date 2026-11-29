@@ -1,0 +1,43 @@
+{
+  "setting": "main_qwen_humaneval",
+  "n_test": 132,
+  "detector": "green_red@10 (key only)",
+  "calibrated_cut": 1.372475519441104,
+  "arms": {
+    "green_red_d2": {
+      "pass": 68,
+      "pass_ci": [
+        0.4306787815808836,
+        0.5987673097282494
+      ],
+      "syntax_error": 0.007575757575757576,
+      "mcnemar": {
+        "n": 132,
+        "only_a": 16,
+        "only_b": 19,
+        "difference": -0.022727272727272728,
+        "p_value": 0.7358788008568808
+      },
+      "auroc": 0.7506169651056016,
+      "tpr_at_cal": 0.18181818181818182,
+      "fpr_at_cal": 0.03409090909090909,
+      "mean_z": 0.5820458821995198
+    },
+    "unwatermarked": {
+      "pass": 71,
+      "pass_ci": [
+        0.4529606144890238,
+        0.6206546137838088
+      ],
+      "syntax_error": 0.007575757575757576
+    },
+    "human": {
+      "pass": 132,
+      "pass_ci": [
+        0.9717210132013917,
+        1.0
+      ],
+      "syntax_error": 0.0
+    }
+  }
+}
