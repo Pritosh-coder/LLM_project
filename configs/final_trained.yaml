@@ -1,0 +1,111 @@
+ablations:
+  batch_tasks: 10
+  clip: 0.2
+  grad_clip: 1.0
+  group_size: 8
+  kl: 0.05
+  lr: 0.0001
+  rounds: 1
+  seed_offset: 81000000
+  selection_every_batches: 1
+  strength_bounds:
+  - 0.0
+  - 4.0
+  tasks: 10
+  updates: 2
+batch_margin_seconds: 180
+benchmark:
+  include_optional_when_affordable: false
+  max_tasks: 50
+  min_tasks: 40
+  seed_offset: 101000000
+  seeds_per_task: 1
+calibration:
+  minimum_provisional: 100
+  seed_offset: 91000000
+  target_fpr: 0.01
+codetracer_switch_threshold: 0.5
+context_width: 2
+default_benchmark_arm_seconds: 9.0
+default_control_seconds: 4.0
+default_rollout_seconds: 9.0
+dual_gpu:
+  enabled: true
+  gpu_ids:
+  - 0
+  - 1
+  job_timeout_seconds: 300
+  minimum_speedup: 1.1
+  startup_timeout_seconds: 300
+entropy_threshold: 0.05
+green_fraction: 0.5
+main:
+  batch_tasks: 5
+  clip: 0.2
+  grad_clip: 1.0
+  group_size: 8
+  kl: 0.05
+  lr: 0.0001
+  rounds: 1
+  seed_offset: 61000000
+  selection_every_batches: 2
+  strength_bounds:
+  - 0.0
+  - 4.0
+  tasks: 20
+  updates: 2
+max_new_tokens: 384
+minimum_disk_free_gb: 5
+minimum_gpu_free_gb: 7
+pilot:
+  batch_tasks: 5
+  clip: 0.2
+  continuation:
+    max_correctness_drop: 0.2
+    max_infrastructure_failure_fraction: 0.05
+    max_reference_kl: 0.5
+    max_seconds_per_rollout: 30
+    min_action_change: 1.0e-08
+    min_informative_fraction: 0.2
+    min_parameter_change: 1.0e-08
+  grad_clip: 1.0
+  group_size: 8
+  kl: 0.05
+  lr: 0.0001
+  rounds: 1
+  seed_offset: 41000000
+  selection_every_batches: 2
+  strength_bounds:
+  - 0.0
+  - 4.0
+  tasks: 10
+  updates: 2
+policy_hidden_size: 2240
+reward:
+  alpha: 0.25
+  beta: 0.5
+  coverage_target: 20
+  evidence_mode: reliable_adjusted
+  length_penalty: 0.05
+  max_reward_tokens: 192
+  minimum_evidence: 5
+  mode: average_worst
+  reliability_tau: 20
+  worst_weight: 0.3
+seed: 42
+selection:
+  seed_offset: 71000000
+  tasks: 10
+stage_minutes:
+  ablations: 1
+  benchmark: 1
+  calibration: 1
+  main: 28
+  pilot: 18
+  preflight: 10
+  report: 5
+strength_bounds:
+- 0.0
+- 4.0
+temperature: 0.8
+worker_mode: true

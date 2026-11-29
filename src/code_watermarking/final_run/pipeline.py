@@ -27,6 +27,29 @@ from .scheduler import Budget
 STAGES=('preflight','pilot','main','ablations','calibration','benchmark','report')
 
 
+def load_benchmark_exclusions(path):
+    if path is None:return set()
+    row=json.loads(Path(path).read_text(encoding='utf-8'))
+    ids=row.get('excluded_task_ids',row.get('task_ids'))
+    if not isinstance(ids,list) or any(type(item) is not int for item in ids) or len(ids)!=len(set(ids)):
+        raise ValueError('Invalid benchmark exclusion manifest')
+    return set(ids)
+
+
+def install_frozen_benchmark_cohort(source,target,run_hash,excluded_ids):
+    if source is None:return
+    cohort=json.loads(Path(source).read_text(encoding='utf-8'))
+    ids=cohort.get('task_ids')
+    if (cohort.get('fingerprint')!=run_hash or not isinstance(ids,list) or
+        not ids or len(ids)!=len(set(ids)) or set(ids)&excluded_ids):
+        raise ValueError('Frozen benchmark cohort is incompatible or overlaps exclusions')
+    target=Path(target)
+    if target.exists():
+        if json.loads(target.read_text(encoding='utf-8'))!=cohort:
+            raise ValueError('Existing benchmark cohort differs from frozen cohort')
+    else:atomic_json(target,cohort)
+
+
 def wanted_stage(name,mode,stage,test_locked):
     allowed={'full':set(STAGES),'training-only':{'pilot','main'},
              'evaluation-only':{'calibration','benchmark','report'}}[mode]
@@ -152,7 +175,8 @@ def _select_final(out,policy,optimizer,run_hash,cfg,*,allow_trained=True):
 def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=False,
         dry_run=False,stage=None,calibration_path=None,fpr_validation_path=None,
         preelapsed_seconds=0.,single_gpu=False,mode='full',pilot_minutes=None,
-        main_minutes=None):
+        main_minutes=None,benchmark_minutes=None,report_minutes=None,
+        exclude_cohort=None,frozen_benchmark_cohort=None):
     out=Path(out)
     if mode not in ('full','training-only','evaluation-only'):raise ValueError('Invalid execution mode')
     if mode!='full' and stage is not None:raise ValueError('Stage and execution mode cannot be combined')
@@ -173,6 +197,12 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
         minutes['benchmark']=minutes['report']=minutes['calibration']=minutes['ablations']=0
         if pilot_minutes is not None:minutes['pilot']=pilot_minutes
         if main_minutes is not None:minutes['main']=main_minutes
+    if mode=='evaluation-only':
+        if benchmark_minutes is not None:minutes['benchmark']=benchmark_minutes
+        if report_minutes is not None:minutes['report']=report_minutes
+    if any(value is not None and value<=0 for value in
+           (pilot_minutes,main_minutes,benchmark_minutes,report_minutes)):
+        raise ValueError('Operational stage budgets must be positive')
     budget=Budget(hours*60,minutes,hard_minutes=(hours+.5)*60,
                   consumed=preelapsed_seconds)
     budget.history_seconds=(existing.get('runtime_cumulative_seconds',
@@ -486,7 +516,12 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
             budget.begin('benchmark')
             started=time.monotonic()
             executor=ensure_pool()
-            heldout=data.heldout_rows(grader,cfg,[*splits['train'],*splits['validation'],*splits['calibration']])
+            excluded_ids=load_benchmark_exclusions(exclude_cohort)
+            benchmark_cohort=out/'benchmark/cohort.json'
+            install_frozen_benchmark_cohort(frozen_benchmark_cohort,benchmark_cohort,
+                                            run_hash,excluded_ids)
+            heldout=data.heldout_rows(grader,cfg,[*splits['train'],*splits['validation'],*splits['calibration']],
+                                      excluded_task_ids=excluded_ids)
             arms=list(benchmark.ESSENTIAL)
             if not pilot_ok or selected['source']=='initial':arms.remove('sweet_trained')
             optional_cost=budget.estimate('benchmark_arm',
@@ -500,7 +535,6 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
                 cfg['default_benchmark_arm_seconds'])
             if ablation_arms and ablation_cost<budget.stage_remaining('benchmark')-600:
                 arms.extend(ablation_arms)
-            benchmark_cohort=out/'benchmark/cohort.json'
             if benchmark_cohort.exists():
                 arms=json.loads(benchmark_cohort.read_text(encoding='utf-8'))['arms']
             benchmark_result=benchmark.run(heldout,context,old_cfg,old_policy,head,policies,

@@ -1,0 +1,84 @@
+{
+  "dry_run": false,
+  "feasibility_archive": "/kaggle/input/datasets/uthithnaraayanan/phase3-results",
+  "feasibility_records": 540,
+  "feasibility_summary_sha256": "a4f12b6ff376353a7d6efee18fcde8d34befc215668c42c2803a6af7b64f96be",
+  "gpu": "Tesla T4",
+  "gpu_count": 2,
+  "gpu_free_bytes": 15526068224,
+  "gpu_total_bytes": 15636037632,
+  "grader_backend": "wasi",
+  "grader_probe": "WASI canonical, isolation and negative-behavior probes passed; experimental, not an independent security audit",
+  "inference_workers": [
+    {
+      "free_bytes": 10922819584,
+      "gpu_id": 0,
+      "instance_id": "8e2c0d3e287f42d1900e7a016e74831b",
+      "model": {
+        "gpu": "Tesla T4",
+        "model": "infly/OpenCoder-1.5B-Instruct",
+        "precision": "torch.float16",
+        "revision": "6d857a7e2ea67aa49af9deb80bad1eb460246b9d",
+        "tokenizer_sha256": "f5002bd9855c99bb3bc4c795adb9cb778cdcfb9e6b52dc2d097a37e779bf2652",
+        "torch": "2.11.0+cu130"
+      },
+      "precision": "torch.float16",
+      "slot": 0,
+      "type": "ready"
+    },
+    {
+      "free_bytes": 10922754048,
+      "gpu_id": 1,
+      "instance_id": "aef81e2da32b4311bd0bc9110053cee7",
+      "model": {
+        "gpu": "Tesla T4",
+        "model": "infly/OpenCoder-1.5B-Instruct",
+        "precision": "torch.float16",
+        "revision": "6d857a7e2ea67aa49af9deb80bad1eb460246b9d",
+        "tokenizer_sha256": "f5002bd9855c99bb3bc4c795adb9cb778cdcfb9e6b52dc2d097a37e779bf2652",
+        "torch": "2.11.0+cu130"
+      },
+      "precision": "torch.float16",
+      "slot": 1,
+      "type": "ready"
+    }
+  ],
+  "internet_reachable": true,
+  "model_loading": "persistent per-GPU workers; initialized in pilot budget",
+  "original_archive": "/kaggle/input/notebooks/uthithnaraayanan/notebookf71f7cba1b/watermark_run/watermark_checkpoints.zip",
+  "original_model": {
+    "gpu": "Tesla T4",
+    "model": "infly/OpenCoder-1.5B-Instruct",
+    "precision": "torch.float16",
+    "revision": "6d857a7e2ea67aa49af9deb80bad1eb460246b9d",
+    "tokenizer_sha256": "f5002bd9855c99bb3bc4c795adb9cb778cdcfb9e6b52dc2d097a37e779bf2652",
+    "torch": "2.11.0+cu130"
+  },
+  "output_free_bytes": 17969831936,
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "selected_gpu_index": 0,
+  "synthetic_optimizer": {
+    "action_probe_after": 1.9920001029968262,
+    "action_probe_before": 2.0,
+    "action_probe_change": 0.007999897003173828,
+    "action_trajectories": 2,
+    "actual_watermark_actions": 2,
+    "eligible_token_fraction": 0.1,
+    "gradient_norm": 0.5578054785728455,
+    "groups": 1,
+    "informative_groups": 1,
+    "loss": 0.0,
+    "parameter_change": 0.002828426193445921,
+    "policy_action_entropy": 0.983512669801712,
+    "reference_kl": 0.0,
+    "reward_mean": 0.5,
+    "reward_std": 0.5,
+    "sampled_strength_mean": 2.45180344581604,
+    "sampled_strength_std": 0.18645286560058594,
+    "sampled_strength_variance": 0.03476467109067016,
+    "steps": 1,
+    "within_group_reward_variance": 0.25
+  },
+  "torch": "2.11.0+cu130",
+  "wasi_fuel": 5000000000
+}

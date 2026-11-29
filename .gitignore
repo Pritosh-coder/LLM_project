@@ -32,6 +32,8 @@ results/*/*
 !results/metrics/phase3_feasibility_summary.json
 !results/metrics/historical_run_summary.json
 !results/metrics/historical_benchmark_metrics.csv
+!results/final/
+!results/final/**
 checkpoints/*
 !checkpoints/README.md
 *.safetensors

@@ -1,5 +1,7 @@
 # Final adaptive SWEET experiment pipeline
 
+**Historical launch plan:** the successful run used the distinct, archived [trained configuration](configs/final_trained.yaml), with 10 pilot and 20 main training problems. Final records are in `results/final/`; use the evaluation-only instructions in the main README to reproduce them. The larger `final_8h.yaml` below remains a development template and must not be substituted when loading the trained checkpoint.
+
 ## Kaggle compatibility and real-GPU validation
 
 Kaggle extracted the recovery ZIP into its dataset tree, so the earlier

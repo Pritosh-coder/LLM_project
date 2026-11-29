@@ -56,12 +56,13 @@ def choose_cohorts(splits,feasibility_ids,grader,cfg):
     return {'pilot':pilot,'main':main,'ablation':ablation,'selection':selection}
 
 
-def heldout_rows(grader,cfg,excluded_rows):
+def heldout_rows(grader,cfg,excluded_rows,*,excluded_task_ids=()):
     from datasets import load_dataset
     from mbpp_reward_adapter_smoke import check_for_task
     raw=list(load_dataset('google-research-datasets/mbpp','full',split='test',revision=DATA_REV))
     random.Random(cfg['seed']+9001).shuffle(raw)
     excluded_ids={str(row['task_id']) for row in excluded_rows}
+    excluded_ids.update(str(task_id) for task_id in excluded_task_ids)
     excluded_hashes={prompt_digest(row) for row in excluded_rows if row.get('entry')}
     excluded_texts=[' '.join(row['text'].lower().split()) for row in excluded_rows]
     result=[]

@@ -1,5 +1,10 @@
 # Checkpoints
 
+## Final adaptive SWEET checkpoints
+
+The [research checkpoint repository](https://huggingface.co/uthith/adaptive-sweet-grpo/tree/main) contains `baselines/watermark_checkpoints.zip` (historical CodeTracer SFT/GRPO) and `adaptive/evaluation_final_checkpoints.zip` (initial, pilot, main, and selected adaptive policy states). The final method loads `checkpoints/selected/state.pt` from the adaptive archive. The repository may be private; use standard Hugging Face login or `HF_TOKEN`. `scripts/download_research_checkpoints.py` verifies the recorded archive SHA-256 and internal manifests. The baseline ZIP SHA-256 is `1e5bdc715691e4d27f4037a8303f45d6a568941f3b22ec03b156eeafd75598fb`; the adaptive ZIP SHA-256 is `e2287a379c5e82abf56717f0306cacd069fa575c158ebf301c93d424b90ec19b`. These hashes were measured from the local successful exports; private Hub bytes could not be independently fetched without account access.
+
+
 Keep local checkpoints in this ignored directory. The released checkpoints are hosted on Hugging Face. Record the repository ID, immutable revision, base model revision, configuration, and access requirements in the run manifest.
 
 ## CodeTracer SFT60 checkpoint

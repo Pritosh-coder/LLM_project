@@ -33,6 +33,14 @@ def main():
     p.add_argument('--mode',choices=('full','training-only','evaluation-only'),default='full')
     p.add_argument('--pilot-minutes',type=float,help='Training-only operational pilot cap')
     p.add_argument('--main-minutes',type=float,help='Training-only operational main cap')
+    p.add_argument('--benchmark-minutes',type=float,
+                   help='Evaluation-only operational benchmark cap; scientific config unchanged')
+    p.add_argument('--report-minutes',type=float,
+                   help='Evaluation-only operational report cap; scientific config unchanged')
+    p.add_argument('--exclude-cohort',type=Path,
+                   help='Previous benchmark task-ID manifest, excluded before final selection')
+    p.add_argument('--frozen-benchmark-cohort',type=Path,
+                   help='Exact held-out cohort to reproduce without resampling')
     args=p.parse_args()
     cfg=yaml.safe_load(args.config.read_text(encoding='utf-8'))
     if args.smoke_test:
@@ -46,7 +54,10 @@ def main():
                    fpr_validation_path=args.fpr_validation,
                    preelapsed_seconds=args.preelapsed_seconds,
                    single_gpu=args.single_gpu,mode=args.mode,
-                   pilot_minutes=args.pilot_minutes,main_minutes=args.main_minutes)
+                   pilot_minutes=args.pilot_minutes,main_minutes=args.main_minutes,
+                   benchmark_minutes=args.benchmark_minutes,report_minutes=args.report_minutes,
+                   exclude_cohort=args.exclude_cohort,
+                   frozen_benchmark_cohort=args.frozen_benchmark_cohort)
         if args.mode=='training-only' and not result['stages']['pilot'].get('continuation_allowed',False):
             raise RuntimeError('Pilot safeguards rejected main training; partial artifacts were exported')
     print(json.dumps(result,indent=2,default=str))

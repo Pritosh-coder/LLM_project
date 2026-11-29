@@ -1,0 +1,122 @@
+[
+  {
+    "action_probe_after": 1.9284883737564087,
+    "action_probe_before": 2.0,
+    "action_probe_change": 0.07151162624359131,
+    "action_trajectories": 24,
+    "actual_watermark_actions": 2374,
+    "cursor": 1,
+    "detection_reward": 0.2499144848771341,
+    "elapsed_seconds": 212.78909616600004,
+    "eligible_token_fraction": 0.4927464826250881,
+    "functional_correctness": 0.4,
+    "gradient_norm": 2.6426403522491455,
+    "groups": 5,
+    "informative_groups": 3,
+    "infrastructure_failures": 0,
+    "loss": -0.010427280018726984,
+    "optimizer_updates": 2,
+    "parameter_change": 0.00904159341007471,
+    "policy_action_entropy": 1.1942764502818983,
+    "policy_sha256": "aab9655c9f07547302cd4b49cb4abd0c963d3f0974221632e14ce8b06e248fd3",
+    "reference_kl": 0.0018524844272178598,
+    "reward_mean": 0.45026543584127354,
+    "reward_std": 0.554170730469092,
+    "robustness_reward": 0.056843712646848614,
+    "rollouts": 40,
+    "rollouts_per_second": 0.1879795568509553,
+    "round": 0,
+    "sampled_strength_mean": 1.9917584610969556,
+    "sampled_strength_std": 0.835074376189114,
+    "sampled_strength_variance": 0.6973492137676378,
+    "stage": "pilot",
+    "steps": 2,
+    "within_group_reward_variance": 0.16406896065183035,
+    "worker_performance": {
+      "gpus": [
+        0,
+        1
+      ],
+      "per_gpu": {
+        "0": {
+          "jobs": 27,
+          "jobs_per_second": 0.09741292690314571,
+          "minimum_free_bytes": 9567993856,
+          "peak_memory_bytes": 4827780096,
+          "seconds": 277.1706061850001
+        },
+        "1": {
+          "jobs": 23,
+          "jobs_per_second": 0.09392993390543747,
+          "minimum_free_bytes": 9733668864,
+          "peak_memory_bytes": 4758373376,
+          "seconds": 244.86336829699997
+        }
+      },
+      "policy_sha256": "79cc318312a305e7c28682d99bd28ed540151db3862a2b8381809b6865370641",
+      "stale_messages": [],
+      "worker_failures": [],
+      "workers": 2
+    }
+  },
+  {
+    "action_probe_after": 1.8027502298355103,
+    "action_probe_before": 1.9308140277862549,
+    "action_probe_change": 0.12806379795074463,
+    "action_trajectories": 16,
+    "actual_watermark_actions": 3079,
+    "cursor": 2,
+    "detection_reward": 0.34171238311737095,
+    "elapsed_seconds": 332.4299310560001,
+    "eligible_token_fraction": 0.4778260608320325,
+    "functional_correctness": 0.075,
+    "gradient_norm": 4.609925746917725,
+    "groups": 5,
+    "informative_groups": 2,
+    "infrastructure_failures": 0,
+    "loss": -0.00582503154873848,
+    "optimizer_updates": 4,
+    "parameter_change": 0.006634951569139957,
+    "policy_action_entropy": 1.1842440519095938,
+    "policy_sha256": "32afd45b918d4bbc542b713956a4d9a9dc486fac93f20a1aa06701306ed594e4",
+    "reference_kl": 0.008561421214835718,
+    "reward_mean": 0.09144401748057787,
+    "reward_std": 0.3229987647791263,
+    "robustness_reward": 0.018331168153588786,
+    "rollouts": 40,
+    "rollouts_per_second": 0.1203261086417087,
+    "round": 0,
+    "sampled_strength_mean": 1.9423592219727501,
+    "sampled_strength_std": 0.8240315718639231,
+    "sampled_strength_variance": 0.6790280314285277,
+    "stage": "pilot",
+    "steps": 2,
+    "within_group_reward_variance": 0.0905761860682921,
+    "worker_performance": {
+      "gpus": [
+        0,
+        1
+      ],
+      "per_gpu": {
+        "0": {
+          "jobs": 47,
+          "jobs_per_second": 0.0804895638809718,
+          "minimum_free_bytes": 8034975744,
+          "peak_memory_bytes": 5421003264,
+          "seconds": 583.9266326440002
+        },
+        "1": {
+          "jobs": 43,
+          "jobs_per_second": 0.07527872358701283,
+          "minimum_free_bytes": 7978352640,
+          "peak_memory_bytes": 5284530176,
+          "seconds": 571.2105353419994
+        }
+      },
+      "policy_sha256": "aab9655c9f07547302cd4b49cb4abd0c963d3f0974221632e14ce8b06e248fd3",
+      "stale_messages": [],
+      "worker_failures": [],
+      "workers": 2
+    }
+  }
+]

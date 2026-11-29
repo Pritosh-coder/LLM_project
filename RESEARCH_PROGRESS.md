@@ -1,5 +1,12 @@
 # Research progress — Phase 2
 
+## Completed adaptive SWEET training and independent evaluation
+
+- Verified `evaluation_final_results.zip` (563 manifest members) and `evaluation_final_checkpoints.zip` (20 members) against internal SHA-256 manifests. The selected policy tensors match `main_best`; selected policy SHA-256 is `5cd29c33c291ede2e0929b9bee0934e9c0886ce4b696e854b54929cdcae8ffd5`. The selected serialized state has a distinct file hash because it includes selection provenance.
+- Training completed 80 pilot plus 160 main rollouts on 30 train tasks, six batches and 12 optimizer updates. A separate 10-task validation cohort selected `main_best`. The independent benchmark completed 240 records and 960 attack evaluations on 40 MBPP test tasks disjoint from the prior 100-task benchmark cohort. All 12 figures are in `results/final/`.
+- Final clean adjusted AUROC: Green-Red 0.8034, fixed SWEET bias 2 0.6978, initial adaptive 0.7141, trained adaptive 0.6613. Trained adaptive had 47.5% observed correctness versus fixed SWEET's 37.5%; exact paired McNemar p=0.125. No overall superiority claim is justified. Independent 1% FPR calibration and matched-budget reward ablations remain pending. Ruff and Black transformed sources were identical in all final records.
+- `configs/final_trained.yaml` reproduces the final scientific config hash; evaluation-only runtime overrides, exact cohort freezing, and prior-cohort exclusion remain operational settings outside the scientific fingerprint. Final results and generated records are committed individually; checkpoint binaries remain on Hugging Face.
+
 ## Kaggle compatibility validation (2026-11-29)
 
 - Kaggle auto-extracted the final recovery ZIP. The former notebook required
