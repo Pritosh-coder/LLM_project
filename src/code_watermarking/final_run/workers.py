@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from pathlib import Path
 import queue
 import sys
@@ -16,6 +17,16 @@ import uuid
 
 
 class WorkerFailure(RuntimeError):pass
+
+
+class DeterministicWorkerFailure(WorkerFailure):pass
+
+
+def _json_safe(value):
+    if isinstance(value,dict):return {str(key):_json_safe(item) for key,item in value.items()}
+    if isinstance(value,(list,tuple)):return [_json_safe(item) for item in value]
+    if isinstance(value,float) and not math.isfinite(value):return str(value)
+    return value
 
 
 def assignment(job,workers):
@@ -51,7 +62,7 @@ def _worker_main(slot,gpu_id,requests,responses,spec):
     from code_watermarking.overnight.core import load_state
     from code_watermarking.overnight.grading import Grader
     from code_watermarking.overnight.generate import phase2_generate,KEY
-    from code_watermarking.phase3.policy import SweetStrengthPolicy
+    from code_watermarking.phase3.policy import SweetStrengthPolicy,PolicyContextError
     from code_watermarking.phase3.generation import generate_sweet
     from code_watermarking.phase3.runtime import assess_record
     from code_watermarking.phase3.evidence import score_source
@@ -107,7 +118,14 @@ def _worker_main(slot,gpu_id,requests,responses,spec):
                 row=job['row'];seed=job['seed'];kind=job['kind'];cfg=spec['cfg']
                 if kind in ('train','selection'):
                     record,features=generate_sweet(row,lm,tok,device,seed,cfg,policy=policy,
-                        action_mode='mean' if kind=='selection' else 'sampled')
+                        action_mode='mean' if kind=='selection' else 'sampled',
+                        diagnostics_context={'stage':job['job_id'].split(':')[0],
+                            'batch':job.get('job_id').split(':')[1],
+                            'candidate_index':job.get('rollout_index'),
+                            'worker_id':slot,'gpu_id':gpu_id,
+                            'request_id':message['request_id'],
+                            'dispatch_id':message['dispatch_id'],
+                            'behavior_policy_sha256':current_sha})
                     record['behavior_policy_sha256']=current_sha
                     assess_record(record,row,lm,tok,None,device,grader,cfg,score_cache,
                         model_cache=model_cache,variant_cache=variant_cache)
@@ -140,10 +158,19 @@ def _worker_main(slot,gpu_id,requests,responses,spec):
                     'seconds':duration,'peak_memory_bytes':torch.cuda.max_memory_allocated(device),
                     'free_bytes':torch.cuda.mem_get_info(device)[0]})
             except Exception as exc:
+                diagnostic=(exc.diagnostics if isinstance(exc,PolicyContextError) else None)
+                if diagnostic is not None:
+                    diagnostic=_json_safe({**diagnostic,'error':repr(exc),
+                        'traceback':traceback.format_exc()})
+                    from .io import atomic_json
+                    atomic_json(Path(spec['output'])/'training/numerical_failures'/
+                        f"{message['request_id']}_{message['dispatch_id']}.json",diagnostic)
                 responses.put({'type':'job_error','slot':slot,'gpu_id':gpu_id,
                     'instance_id':instance_id,'request_id':message['request_id'],
                     'dispatch_id':message['dispatch_id'],'job_id':job['job_id'],
-                    'error':repr(exc),'traceback':traceback.format_exc()})
+                    'error':repr(exc),'traceback':traceback.format_exc(),
+                    'diagnostics':diagnostic,'deterministic':diagnostic is not None,
+                    'policy_sha256':current_sha})
     except Exception as exc:
         responses.put({'type':'startup_error','slot':slot,'instance_id':instance_id,'gpu_id':gpu_id,
                        'error':repr(exc),'traceback':traceback.format_exc()})
@@ -176,6 +203,14 @@ def _synthetic_worker(slot,gpu_id,requests,responses,spec):
             if spec.get('duplicate_sync'):responses.put(acknowledgement)
         elif message['type']=='job':
             job=message['job']
+            if spec.get('deterministic_error'):
+                responses.put({'type':'job_error','slot':slot,'instance_id':instance_id,
+                    'request_id':message['request_id'],'dispatch_id':message['dispatch_id'],
+                    'job_id':job['job_id'],'error':'Invalid policy context: green_mass_range',
+                    'traceback':'synthetic numerical traceback','deterministic':True,
+                    'diagnostics':{'condition':'green_mass_range','raw_green_probability_mass':1.1},
+                    'policy_sha256':current})
+                continue
             if spec.get('crash_second') and slot==1:
                 import os
                 os._exit(2)
@@ -350,6 +385,11 @@ class InferencePool:
                     (message.get('job_id'),message.get('slot'),message.get('instance_id'))!=match):
                     raise WorkerFailure(f'Unexpected worker response: {self._identity(message)}')
                 if message.get('type')=='job_error':
+                    if message.get('deterministic'):
+                        raise DeterministicWorkerFailure(
+                            f'Worker numerical failure: {self._identity(message)}; '
+                            f'diagnostics={message.get("diagnostics")}; '
+                            f'traceback={message.get("traceback")}')
                     raise WorkerFailure(f'Worker job failed: {self._identity(message)}')
                 if (message.get('type')!='result' or
                     message.get('policy_sha256')!=policy_sha256 or
@@ -369,6 +409,8 @@ class InferencePool:
     def run_jobs(self,jobs,*,policy=None,policy_sha256=None,force_slot=None):
         if not jobs:return {}
         try:return self._run_once(jobs,policy,policy_sha256,force_slot)
+        except DeterministicWorkerFailure:
+            raise
         except WorkerFailure as exc:
             # No caller commits a partial batch. A fresh queue isolates any late old response.
             self.single_fallback(exc)

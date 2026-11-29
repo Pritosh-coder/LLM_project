@@ -20,11 +20,18 @@ from code_watermarking.overnight.sft import load_models
 from code_watermarking.overnight.grpo import new_policy
 from code_watermarking.phase3.policy import SweetStrengthPolicy
 from . import analysis,benchmark,calibration,data,export,preflight,report,training
-from .workers import InferencePool,throughput_probe
+from .workers import InferencePool,throughput_probe,DeterministicWorkerFailure
 from .io import atomic_json,atomic_bytes,digest
 from .scheduler import Budget
 
 STAGES=('preflight','pilot','main','ablations','calibration','benchmark','report')
+
+
+def wanted_stage(name,mode,stage,test_locked):
+    allowed={'full':set(STAGES),'training-only':{'pilot','main'},
+             'evaluation-only':{'calibration','benchmark','report'}}[mode]
+    return (name in allowed and (stage is None or stage==name) and not (
+        test_locked and name in ('pilot','main','ablations','calibration')))
 
 
 def fingerprint(cfg,source,feasible,hours=None):
@@ -144,8 +151,13 @@ def _select_final(out,policy,optimizer,run_hash,cfg,*,allow_trained=True):
 
 def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=False,
         dry_run=False,stage=None,calibration_path=None,fpr_validation_path=None,
-        preelapsed_seconds=0.,single_gpu=False):
+        preelapsed_seconds=0.,single_gpu=False,mode='full',pilot_minutes=None,
+        main_minutes=None):
     out=Path(out)
+    if mode not in ('full','training-only','evaluation-only'):raise ValueError('Invalid execution mode')
+    if mode!='full' and stage is not None:raise ValueError('Stage and execution mode cannot be combined')
+    cfg=copy.deepcopy(cfg)
+    cfg['trajectory_precision']='fp32_v2'
     if hours>9.5 or hours<=0:raise ValueError('Use at most 9.5 internal hours')
     if preelapsed_seconds<0:raise ValueError('Preelapsed session time cannot be negative')
     if out.exists() and any(out.iterdir()) and not resume and not dry_run:
@@ -156,7 +168,12 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
         all(existing['stages'].get(name,{}).get('status') in ('complete','skipped') for name in STAGES)):
         return existing
     # A fresh Kaggle session has its own wall-clock budget. Prior work remains in stage history.
-    budget=Budget(hours*60,cfg['stage_minutes'],hard_minutes=(hours+.5)*60,
+    minutes=dict(cfg['stage_minutes'])
+    if mode=='training-only':
+        minutes['benchmark']=minutes['report']=minutes['calibration']=minutes['ablations']=0
+        if pilot_minutes is not None:minutes['pilot']=pilot_minutes
+        if main_minutes is not None:minutes['main']=main_minutes
+    budget=Budget(hours*60,minutes,hard_minutes=(hours+.5)*60,
                   consumed=preelapsed_seconds)
     budget.history_seconds=(existing.get('runtime_cumulative_seconds',
         existing.get('runtime_consumed_seconds',0.)) if existing else 0.)
@@ -290,10 +307,9 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
             return checked
         training_results={};ablation_results={};pilot_ok=False
         test_locked=any((out/'benchmark/records').glob('*.json'))
-        if test_locked and stage in ('pilot','main','ablations','calibration'):
+        if test_locked and (stage in ('pilot','main','ablations','calibration') or mode=='training-only'):
             raise ValueError('Training and detector thresholds are frozen after held-out generation begins')
-        wanted=lambda name:(stage is None or stage==name) and not (
-            test_locked and name in ('pilot','main','ablations','calibration'))
+        wanted=lambda name:wanted_stage(name,mode,stage,test_locked)
         if wanted('pilot'):
             current_stage='pilot'
             budget.begin('pilot')
@@ -319,7 +335,9 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
                 if metrics_path.exists():training_results['pilot']=json.loads(metrics_path.read_text(encoding='utf-8'))
                 _status(out,'pilot',{'status':'failed','continuation_allowed':False,
                     'error_type':type(pilot_error).__name__,'error':str(pilot_error),
-                    'baseline_evaluation_continues':True},budget,started)
+                    'baseline_evaluation_continues':mode=='full' and not isinstance(
+                        pilot_error,DeterministicWorkerFailure)},budget,started)
+                if mode=='training-only' or isinstance(pilot_error,DeterministicWorkerFailure):raise
         else:
             prior=(_load_status(out) or status)['stages']['pilot']
             pilot_ok=prior.get('continuation_allowed',False)
@@ -350,11 +368,17 @@ def run(cfg,archive,feasibility,out,*,hours=9.5,resume=False,preflight_only=Fals
                     metrics_path=out/'training/main_metrics.json'
                     if metrics_path.exists():training_results['main']=json.loads(metrics_path.read_text(encoding='utf-8'))
                     _status(out,'main',{'status':'failed','error_type':type(main_error).__name__,
-                        'error':str(main_error),'baseline_evaluation_continues':True},budget,started)
+                        'error':str(main_error),'baseline_evaluation_continues':mode=='full' and not isinstance(
+                            main_error,DeterministicWorkerFailure)},budget,started)
+                    if mode=='training-only' or isinstance(main_error,DeterministicWorkerFailure):raise
             else:_status(out,'main',{'status':'skipped','reason':'Pilot continuation safeguards failed'},budget,started)
         else:
             path=out/'training/main_metrics.json'
             if path.exists():training_results['main']=json.loads(path.read_text(encoding='utf-8'))
+        if mode=='training-only':
+            final_policy,final_optimizer=_policy(width,device,cfg['main']['lr'])
+            _select_final(out,final_policy,final_optimizer,run_hash,cfg,allow_trained=pilot_ok)
+            return _load_status(out)
         if wanted('ablations'):
             current_stage='ablations'
             budget.begin('ablations')

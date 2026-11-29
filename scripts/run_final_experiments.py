@@ -30,6 +30,9 @@ def main():
                    help='Use one GPU without changing the scientific run fingerprint')
     p.add_argument('--smoke-test',action='store_true')
     p.add_argument('--stage',choices=('pilot','main','ablations','calibration','benchmark','report'))
+    p.add_argument('--mode',choices=('full','training-only','evaluation-only'),default='full')
+    p.add_argument('--pilot-minutes',type=float,help='Training-only operational pilot cap')
+    p.add_argument('--main-minutes',type=float,help='Training-only operational main cap')
     args=p.parse_args()
     cfg=yaml.safe_load(args.config.read_text(encoding='utf-8'))
     if args.smoke_test:
@@ -42,7 +45,10 @@ def main():
                    stage=args.stage,calibration_path=args.calibration,
                    fpr_validation_path=args.fpr_validation,
                    preelapsed_seconds=args.preelapsed_seconds,
-                   single_gpu=args.single_gpu)
+                   single_gpu=args.single_gpu,mode=args.mode,
+                   pilot_minutes=args.pilot_minutes,main_minutes=args.main_minutes)
+        if args.mode=='training-only' and not result['stages']['pilot'].get('continuation_allowed',False):
+            raise RuntimeError('Pilot safeguards rejected main training; partial artifacts were exported')
     print(json.dumps(result,indent=2,default=str))
 
 

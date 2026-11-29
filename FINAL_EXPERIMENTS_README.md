@@ -129,3 +129,6 @@ Save a Kaggle notebook version with outputs to retain both result and
 checkpoint ZIPs. A nonzero launcher exit remains a failure even when
 partial artifacts were exported. Full GRPO training, held-out evaluation,
 and adaptive SWEET superiority remain unverified.
+# Adaptive SWEET pilot training correction
+
+The 2026-11-29 failed pilot had 40 rollouts and two optimizer updates, then task 698 candidate 5 raised `Invalid policy context`. Its raw failing feature was not saved. The original throw checks maximum positions, vocabulary size, and green mass; configuration excludes the first two, leaving an out-of-range or nonfinite mass. FP32 softmax was already used; the corrected path validates the distribution, reduces the green subset in FP64, permits only `1e-6` boundary drift, and stores behavior-policy features in FP32. Deterministic numerical failures now persist diagnostics and stop before baseline benchmarking. See [training recovery](KAGGLE_ADAPTIVE_TRAINING.md) and [the five-cell notebook](Kaggle_Adaptive_Training.ipynb). Full GPU training and held-out evaluation remain pending.

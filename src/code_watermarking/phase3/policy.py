@@ -16,12 +16,42 @@ class SweetStrengthPolicy(nn.Linear):
         nn.init.zeros_(self.bias)
 
 
-def context_features(hidden, entropy, green_mass, position, max_positions, vocab_size):
-    if max_positions<=0 or vocab_size<=1 or not 0<=green_mass<=1:
-        raise ValueError('Invalid policy context')
+class PolicyContextError(ValueError):
+    """A deterministic invalid trajectory feature, with small diagnostic metadata."""
+    def __init__(self,condition,diagnostics):
+        self.condition=condition
+        self.diagnostics={**diagnostics,'condition':condition}
+        super().__init__(f'Invalid policy context: {condition}')
+
+
+def context_features(hidden, entropy, green_mass, position, max_positions, vocab_size,
+                     *, diagnostics=None, expected_hidden_size=None):
+    details=dict(diagnostics or {})
+    details.update(hidden_shape=list(hidden.shape),context_dtype=str(hidden.dtype),
+                   raw_entropy=float(entropy),raw_green_probability_mass=float(green_mass),
+                   generation_position_feature=(position/max_positions if max_positions else None))
     values=hidden.float().flatten()
-    context=values.new_tensor((entropy/math.log(vocab_size),green_mass,
-                               position/max_positions))
+    def reject(condition):
+        details.update(hidden_min=float(values.min()) if values.numel() else None,
+                       hidden_max=float(values.max()) if values.numel() else None,
+                       hidden_nan_count=int(torch.isnan(values).sum()),
+                       hidden_inf_count=int(torch.isinf(values).sum()))
+        raise PolicyContextError(condition,details)
+    if hidden.ndim!=1 or not values.numel():reject('hidden_shape')
+    if expected_hidden_size is not None and values.numel()!=expected_hidden_size:reject('hidden_width')
+    if not bool(torch.isfinite(values).all()):reject('hidden_nonfinite')
+    if max_positions<=0:reject('max_positions')
+    if vocab_size<=1:reject('vocab_size')
+    if not 0<=position<max_positions:reject('position')
+    if not math.isfinite(entropy):reject('entropy_nonfinite')
+    normalized=entropy/math.log(vocab_size)
+    details['normalized_entropy']=normalized
+    if entropy < -1e-6 or normalized>1+1e-6:reject('entropy_range')
+    if not math.isfinite(green_mass):reject('green_mass_nonfinite')
+    if green_mass < -1e-6 or green_mass>1+1e-6:reject('green_mass_range')
+    mass=min(1.,max(0.,green_mass))
+    details['corrected_green_probability_mass']=mass
+    context=values.new_tensor((max(0.,min(1.,normalized)),mass,position/max_positions))
     return torch.cat((values,context))
 
 
@@ -42,11 +72,18 @@ def transformed_logp(latent, mean, bounds):
     return normal-log_jacobian
 
 
-def sample_action(policy, features, generator, bounds):
+def sample_action(policy, features, generator, bounds, *, diagnostics=None):
     mean=policy(features.float()).reshape(())
+    if not torch.isfinite(mean):
+        raise PolicyContextError('policy_mean_nonfinite',{
+            **(diagnostics or {}),'policy_mean':float(mean)})
     latent=mean+torch.randn((),device=mean.device,generator=generator)
     strength=strength_from_latent(latent,bounds)
     logp=transformed_logp(latent,mean,bounds)
+    if not all(bool(torch.isfinite(value)) for value in (latent,strength,logp)):
+        raise PolicyContextError('policy_action_nonfinite',{
+            **(diagnostics or {}),'policy_mean':float(mean),
+            'sampled_latent':float(latent),'sampled_watermark_strength':float(strength)})
     return {'latent':float(latent),'mean':float(mean),'delta':float(strength),
             'old_logp':float(logp)}
 
@@ -98,6 +135,19 @@ def update(policy, optimizer, groups, cfg):
              'actual_watermark_actions':len(actions),'steps':0}
     if not rows:
         return metrics
+    # Before any optimizer step, the serialized features must reproduce the
+    # behavior density from the exact synchronized policy snapshot.
+    with torch.no_grad():
+        for features,latents,old,_ in rows:
+            calculated=transformed_logp(latents,policy(features).flatten(),
+                                        tuple(cfg['strength_bounds']))
+            if not torch.isfinite(calculated).all() or not torch.allclose(
+                    calculated,old,atol=2e-5,rtol=2e-5):
+                raise PolicyContextError('behavior_logp_mismatch',{
+                    'max_abs_logp_error':float((calculated-old).abs().max()),
+                    'context_dtype':str(features.dtype),
+                    'policy_mean':float(policy(features[0]).reshape(())),
+                    'sampled_latent':float(latents[0])})
     probe=rows[0][0][0].float()
     with torch.no_grad():
         probe_before=float(strength_from_latent(policy(probe).reshape(()),

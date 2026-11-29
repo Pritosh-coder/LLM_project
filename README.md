@@ -71,3 +71,6 @@ Start from current `main` and work on a feature branch. Push the branch, open a 
 ## References and acknowledgments
 
 We thank Zhimeng Guo and the CodeTracer authors for releasing the upstream implementation. Cite their ICML paper for CodeTracer and preserve all applicable notices when incorporating upstream code. See [CodeTracer upstream](https://github.com/TimeLovercc/CodeTracer), [CodeTracer paper](https://proceedings.mlr.press/v306/guo26am.html), and the [full reference list](docs/references.md).
+# Adaptive SWEET training recovery
+
+For the current task 698 numerical pilot failure, use [the Kaggle training notebook](Kaggle_Adaptive_Training.ipynb) and [training recovery instructions](KAGGLE_ADAPTIVE_TRAINING.md). The corrected code has CPU regression coverage; targeted real-GPU reproduction and multi-batch training preflight are still required before a long run.

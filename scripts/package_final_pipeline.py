@@ -9,14 +9,18 @@ import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
 TARGET=ROOT/'outputs/final/final_implementation_recovery.zip'
+TRAINING_TARGET=ROOT/'outputs/final/adaptive_grpo_training_fix.zip'
 EXPLICIT=(
     'README.md','RESEARCH_PROGRESS.md','FINAL_EXPERIMENTS_README.md',
     'KAGGLE_RECOVERY.md','Kaggle_Final_Recovery.ipynb',
+    'KAGGLE_ADAPTIVE_TRAINING.md','Kaggle_Adaptive_Training.ipynb',
     'docs/validation/kaggle_dual_gpu_preflight_2026-11-29.json',
     'configs/final_10h.yaml','configs/final_8h.yaml',
     'scripts/run_final_experiments.py','scripts/package_final_pipeline.py',
     'scripts/restore_final_run.py','scripts/gpu_worker_preflight.py',
     'scripts/assemble_kaggle_recovery.py','scripts/build_recovery_notebook.py',
+    'scripts/build_training_notebook.py','scripts/reproduce_policy_context_failure.py',
+    'scripts/training_gpu_preflight.py',
     'scripts/probe_wasi_grader.py',
     'src/code_watermarking/overnight/wasi_backend.py',
     'src/code_watermarking/phase3/policy.py',
@@ -28,7 +32,7 @@ EXPLICIT=(
     'src/code_watermarking/overnight/sft.py',
     'tests/test_phase3_reward.py','tests/test_wasi_backend.py',
     'tests/test_wasi_runtime_setup.py','tests/test_kaggle_assembly.py',
-    'tests/test_kaggle_recovery_notebook.py',
+    'tests/test_kaggle_recovery_notebook.py','tests/test_policy_context_recovery.py',
 )
 
 
@@ -55,6 +59,10 @@ def package(target=TARGET):
 
 
 if __name__=='__main__':
-    report=package()
-    shutil.copy2(TARGET,TARGET.with_name('final_implementation.zip'))
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--training-fix',action='store_true')
+    args=parser.parse_args()
+    report=package(TRAINING_TARGET if args.training_fix else TARGET)
+    if not args.training_fix:shutil.copy2(TARGET,TARGET.with_name('final_implementation.zip'))
     print(json.dumps(report,indent=2))
